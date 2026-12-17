@@ -54,5 +54,5 @@ Os scripts que usam `pcbnew` rodam com o Python do KiCad (`/Applications/KiCad/K
 ## Caixa (impressao 3D)
 
 `case/case.scad` (OpenSCAD) gera a base, a tampa e a pecinha do logo (`iara-case-base.stl`, `iara-case-lid.stl`, `iara-case-inlay.stl`).
-A tampa tem janela para um display TFT de 2,8" (modulo ILI9341 de 50 x 86 mm; a placa ainda tem o conector de 8 pinos do ST7735, entao o driver e o conector precisam ser conferidos antes de comprar), furo para botao de painel de 12 mm, ventilacao sobre a fonte e o logo da IARA (`docs/logo.svg`) gravado; a pecinha do logo imprime-se em outra cor e encaixa no rebaixo.
+A tampa tem janela para um display TFT de 2,8" (modulo ILI9341 de 50 x 86 mm, ligado pelo conector de 8 pinos da placa com um cabo dupont: VCC GND CS RESET DC SDI SCK LED), furo para botao de painel de 12 mm, ventilacao sobre a fonte e o logo da IARA (`docs/logo.svg`) gravado; a pecinha do logo imprime-se em outra cor e encaixa no rebaixo.
 Fixacao: 4 parafusos M3 x 40 pelos furos da placa. Imprimir em PETG ou ASA. Medidas do display e do botao sao parametros no topo do arquivo: confirmar com paquimetro antes de imprimir a tampa.

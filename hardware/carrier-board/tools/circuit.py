@@ -265,10 +265,12 @@ part("J", "Connector:Screw_Terminal_01x02", "CH9 PONTE H", TERM35,
 B = "tft"
 R("33R", "TFT_MOSI_MCU", "TFT_MOSI", B)
 R("33R", "TFT_SCK_MCU", "TFT_SCK", B)
-part("J", "Connector_Generic:Conn_01x08", "TFT ST7735", HDR % 8,
-     {"1": "+3V3", "2": "GND", "3": "TFT_CS", "4": "EN", "5": "TFT_DC",
+part("J", "Connector_Generic:Conn_01x08", "TFT 2.8 ILI9341", HDR % 8,
+     {"1": "+5V", "2": "GND", "3": "TFT_CS", "4": "EN", "5": "TFT_DC",
       "6": "TFT_MOSI", "7": "TFT_SCK", "8": "+3V3"}, B,
-     note="Mesma ordem do modulo: VCC GND CS RESET A0 SDA SCK LED")
+     note="TFT 2,8\" ILI9341 (240x320, modulo vermelho de 50 x 86 mm). Os 8 primeiros pinos do modulo seguem esta ordem: VCC GND CS RESET DC/RS SDI(MOSI) SCK LED. "
+          "VCC em 5 V porque o regulador do modulo precisa de folga (em 3,3 V a saida cai para ~2,2 V), o backlight (LED) fica em 3,3 V. "
+          "MISO (pino 9) e os 5 pinos de touch ficam sem uso. Cabo dupont de 8 vias, tambem serve para o ST7735 de 1,8\"")
 
 # ------------------------------------------------------------------- button
 B = "btn"
@@ -346,7 +348,7 @@ LCSC = {
     "IRM-30-12": "C193294", "ESP32-S3-WROOM-1-N8": "C2913198", "AP63203WU": "C780769",
     "USBLC6-2SC6": "C7519", "USB-C": "C165948", "LM75BD": "C34565", "14D471K": "C2839523",
     "RESET": "C318884", "BOOT": "C318884",
-    "TFT ST7735": "C492407", "SSR CANISTER": "C474893", "SSR V SEL": "C2894926", "ULTRASSOM A02": "C2691448",
+    "TFT 2.8 ILI9341": "C492407", "SSR CANISTER": "C474893", "SSR V SEL": "C2894926", "ULTRASSOM A02": "C2691448",
     "I2C EXP": "C2691448", "BOTAO": "C492401", "BOIA": "C492401",
 }
 

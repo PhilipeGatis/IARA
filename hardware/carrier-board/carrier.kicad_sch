@@ -13611,8 +13611,8 @@
 		)
 		(uuid "bee34bd0-afc4-5fac-a013-3b60ee6922d0")
 	)
-	(label "+3V3"
-		(at 218.44 473.71 180)
+	(label "+5V"
+		(at 190.5 518.16 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13620,10 +13620,10 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "a223db00-e741-55ba-927e-af5c9ec16b11")
+		(uuid "73285591-5a0f-5876-85bd-396e2bac311d")
 	)
 	(label "GND"
-		(at 218.44 476.25 180)
+		(at 190.5 520.7 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13631,10 +13631,10 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "872addd2-8c19-5217-a8f9-c4b743cfeb9f")
+		(uuid "e57265d2-2a62-5fe5-97d1-8c6104aa556e")
 	)
 	(label "TFT_CS"
-		(at 218.44 478.79 180)
+		(at 190.5 523.24 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13642,10 +13642,10 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "56d8e1cc-315f-59ad-88c0-bce6a4165406")
+		(uuid "0f54f6ad-e642-55dd-9847-3ae32b0882f2")
 	)
 	(label "EN"
-		(at 218.44 481.33 180)
+		(at 190.5 525.78 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13653,10 +13653,10 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "c9b1f090-1d93-5587-a595-3b84344f212d")
+		(uuid "9339da7a-c6ab-533c-b127-7e0ef2dcb1dd")
 	)
 	(label "TFT_DC"
-		(at 218.44 483.87 180)
+		(at 190.5 528.32 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13664,10 +13664,10 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "362fb14f-cc5d-55f8-83b3-cef001bf2f02")
+		(uuid "6ddc3d5d-2f97-524a-8425-7adacb579ef5")
 	)
 	(label "TFT_MOSI"
-		(at 218.44 486.41 180)
+		(at 190.5 530.86 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13675,10 +13675,10 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "8f101a53-50e4-5235-a0e9-9cff2bd840fd")
+		(uuid "e28229bd-0467-57fd-993a-b482ee8232e3")
 	)
 	(label "TFT_SCK"
-		(at 218.44 488.95 180)
+		(at 190.5 533.4 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13686,10 +13686,10 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "793036d5-dd44-5d8d-82a1-6f844dc83ad6")
+		(uuid "e811d005-94fd-536f-af33-909f34a2e469")
 	)
 	(label "+3V3"
-		(at 218.44 491.49 180)
+		(at 190.5 535.94 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13697,7 +13697,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "ac85fb0a-ad48-5024-b321-6c49eb7624c8")
+		(uuid "f0d9bc28-da8a-5500-974a-f5e73ff041aa")
 	)
 	(label "BTN_IN"
 		(at 349.25 474.98 180)
@@ -15548,16 +15548,16 @@
 		)
 		(uuid "b73cd6b6-d419-503b-a243-4d837771b978")
 	)
-	(text "Mesma ordem do modulo: VCC GND CS RESET A0 SDA SCK LED"
+	(text "TFT 2,8\" ILI9341 (240x320, modulo vermelho de 50 x 86 mm). Os 8 primeiros pinos do modulo seguem esta ordem: VCC GND CS RESET DC/RS SDI(MOSI) SCK LED. VCC em 5 V porque o regulador do modulo precisa de folga (em 3,3 V a saida cai para ~2,2 V), o backlight (LED) fica em 3,3 V. MISO (pino 9) e os 5 pinos de touch ficam sem uso. Cabo dupont de 8 vias, tambem serve para o ST7735 de 1,8\""
 		(exclude_from_sim no)
-		(at 208.28 497.84 0)
+		(at 180.34 542.29 0)
 		(effects
 			(font
 				(size 1 1)
 			)
 			(justify left bottom)
 		)
-		(uuid "16cacd25-84f4-55e7-b661-8594a70d8250")
+		(uuid "a0f1d764-a377-50f6-9675-3b7c8daec6da")
 	)
 	(text "BOTAO (TAMPA)"
 		(exclude_from_sim no)
@@ -26182,7 +26182,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x08")
-		(at 223.52 481.33 0)
+		(at 195.58 525.78 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -26190,7 +26190,7 @@
 		(dnp no)
 		(uuid "4dd8a584-d704-5757-900a-7c1de89d1ce2")
 		(property "Reference" "J15"
-			(at 226.06 480.06 0)
+			(at 198.12 524.51 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -26198,8 +26198,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TFT ST7735"
-			(at 226.06 482.6 0)
+		(property "Value" "TFT 2.8 ILI9341"
+			(at 198.12 527.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -26208,7 +26208,7 @@
 			)
 		)
 		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical"
-			(at 223.52 481.33 0)
+			(at 195.58 525.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -26217,7 +26217,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 223.52 481.33 0)
+			(at 195.58 525.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -26226,7 +26226,7 @@
 			)
 		)
 		(property "LCSC" "C492407"
-			(at 223.52 481.33 0)
+			(at 195.58 525.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)

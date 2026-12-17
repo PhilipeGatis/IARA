@@ -207,7 +207,7 @@ def add_labels(board):
             text(board, "FASE   NEUTRO", 156.0, 99.0, 0.8)
         elif v == "USB-C":
             text(board, "USB-C", cx, top - 1.6, 0.9)
-        elif v in ("TFT ST7735", "BOTAO", "I2C EXP"):
+        elif v in ("TFT 2.8 ILI9341", "BOTAO", "I2C EXP"):
             text(board, v.split(" ")[0], cx, top - 0.9, 0.8)
         elif v in ("ULTRASSOM A02", "BOIA"):
             text(board, v.split(" ")[0], cx, bot + 1.0, 0.8)

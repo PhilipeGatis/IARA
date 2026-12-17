@@ -21,7 +21,7 @@ USB-C,J2,USB_C_Receptacle_HRO_TYPE-C-31-M-12,C165948
 Borne parafuso 3.5mm 2P,"J3,J4,J5,J6,J7,J8,J9,J10,J11,J14","TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal",C466970
 SSR V SEL,J12,PinHeader_1x03_P2.54mm_Vertical,C2894926
 SSR CANISTER,J13,"TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal",C474893
-TFT ST7735,J15,PinHeader_1x08_P2.54mm_Vertical,C492407
+TFT 2.8 ILI9341,J15,PinHeader_1x08_P2.54mm_Vertical,C492407
 Conector C492401,"J16,J18",PinHeader_1x02_P2.54mm_Vertical,C492401
 Conector C2691448,"J17,J19",PinHeader_1x04_P2.54mm_Vertical,C2691448
 4.7uH,"L1,L2",L_Changjiang_FXL0630,C167220

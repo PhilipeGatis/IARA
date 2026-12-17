@@ -214,7 +214,7 @@ place_center(tmp["100nF"][0], 104.0, 53.0, 0)
 
 # --------------------------------------------------- top strip: headers
 hdr_y = 4.2
-tft_j = ref_of("tft", "TFT ST7735")
+tft_j = ref_of("tft", "TFT 2.8 ILI9341")
 w = width(tft_j, 90)
 place_center(tft_j, 25.0 + w / 2, hdr_y, 90)
 for i, r in enumerate(p["ref"] for p in by_block("tft") if p["prefix"] == "R"):
