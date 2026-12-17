@@ -50,3 +50,9 @@ Os scripts que usam `pcbnew` rodam com o Python do KiCad (`/Applications/KiCad/K
 4. Corrente real da solenoide (o dimensionamento supõe até 1 A).
 5. Validação das distâncias de isolação por profissional qualificado.
 6. Firmware ainda é para ESP32 clássico (`platformio.ini`: `esp32dev`); a migração para S3 é outra tarefa, sem gravar o aparelho em uso.
+
+## Caixa (impressao 3D)
+
+`case/case.scad` (OpenSCAD) gera a base, a tampa e a pecinha do logo (`iara-case-base.stl`, `iara-case-lid.stl`, `iara-case-inlay.stl`).
+A tampa tem janela do display ST7735 de 1,8", furo para botao de painel de 12 mm, ventilacao sobre a fonte e o logo da IARA (`docs/logo.svg`) gravado; a pecinha do logo imprime-se em outra cor e encaixa no rebaixo.
+Fixacao: 4 parafusos M3 x 40 pelos furos da placa. Imprimir em PETG ou ASA. Medidas do display e do botao sao parametros no topo do arquivo: confirmar com paquimetro antes de imprimir a tampa.

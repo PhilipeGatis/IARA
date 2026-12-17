@@ -32,6 +32,28 @@ head_room = 31;   // espaco livre acima da face da placa (fonte IRM: 27,5 + folg
 lid_t = 2.5;
 lip_h = 3; lip_t = 1.2; lip_gap = 0.25;
 
+// ---- Painel frontal (tampa): display, botao, logo ----
+// Display TFT ST7735 1,8" (modulo vermelho comum, 128x160). CONFIRA com paquimetro e ajuste.
+disp_c   = [36, 52];     // centro na placa (x, y)
+disp_w   = 34.5;         // largura do modulo (eixo x)
+disp_h   = 57.0;         // comprimento do modulo (eixo y)
+disp_t   = 4.2;          // espessura do modulo ate a face do vidro (vidro + placa + componentes)
+disp_win = [29.5, 36.5]; // janela visivel (area ativa + 0,8 mm de folga)
+disp_win_dy = -6.0;      // a janela fica deslocada para a frente (lado oposto aos pinos, que ficam atras)
+disp_clr = 0.4;          // folga do bolso
+// Botao de painel (push button): furo de 12 mm e o padrao dos botoes metalicos de 12 mm
+btn_c = [70, 52];
+btn_d = 12.3;
+// Logo: arquivo docs/logo.svg (gota da IARA), gravada na tampa e impressa tambem como pecinha para trocar de cor
+logo_c = [88, 63];
+logo_h = 30;             // altura da gota em mm
+logo_depth = 0.8;
+logo_fit = 0.15;         // folga da pecinha no rebaixo
+logo_native_h = 101.6; logo_native_c = [88.37, 88.19];
+module logo2d(h) { scale(h / logo_native_h) translate([-logo_native_c[0], -logo_native_c[1]]) import("../../../docs/logo.svg"); }
+module wordmark2d() { text("IARA", size = 6.5, halign = "center", valign = "center", spacing = 1.25, font = "Liberation Sans:style=Bold"); }
+module brand2d() { offset(r = -0.04) offset(r = 0.08) offset(r = -0.04) { logo2d(logo_h); translate([0, -logo_h / 2 - 5.5]) wordmark2d(); } }
+
 in_w = pcb_w + 2 * margin;
 in_h = pcb_h + 2 * margin;
 out_w = in_w + 2 * wall;
@@ -99,7 +121,26 @@ module base() {
     }
 }
 
+// Bolso: parede de 1,6 mm em tres lados (o lado dos pinos fica aberto, por onde o modulo desliza),
+// com um trilho em L nos lados maiores que segura a placa do display contra o vidro.
+module display_pocket() {
+    iw = disp_w + 2 * disp_clr; ih = disp_h + 2 * disp_clr; wt = 1.6; hh = disp_t + 1.4;
+    // pinos do lado de +y da placa = lado de tras da caixa (case y maior)
+    difference() {
+        translate([-iw / 2 - wt, -ih / 2 - wt, 0]) cube([iw + 2 * wt, ih + 2 * wt, hh + 0.05]);
+        translate([-iw / 2, -ih / 2, 1.4]) cube([iw, ih + wt + 0.2, hh - 1.4]);                       // espaco do modulo + saida dos pinos (y+)
+        translate([-iw / 2 + 1.2, -ih / 2, -0.1]) cube([iw - 2.4, ih + wt + 0.2, 1.6]);          // vao sob o modulo (sobra o trilho de 1,2 mm)
+    }
+}
+
 module lid() {
+    union() {
+        lid_body();
+        at_pcb(disp_c[0], disp_c[1], lid_top - lid_t - disp_t - 1.4) display_pocket();
+    }
+}
+
+module lid_body() {
     difference() {
         union() {
             // tampa
@@ -133,8 +174,15 @@ module lid() {
         for (b = [[104, 12], [104, 22]]) at_pcb(b[0], b[1], top_z + 4) cylinder(d = 2.4, h = lid_top - top_z + 1);
         // ventilacao sobre a fonte IRM-30 (x 108..178, y 27..67 da placa)
         for (i = [0 : 15]) at_pcb(112 + i * 4, 62, lid_top - lid_t - 0.5) translate([-0.8, 0, 0]) cube([1.6, 28, lid_t + 1]);
-        // textos
-        translate([48, out_h / 2 - 3, lid_top - 0.6]) linear_extrude(1) text("IARA", size = 9, halign = "center", font = "Liberation Sans:style=Bold");
+        // janela do display (chanfro de 45 graus para fora, deixa o vidro mais visivel)
+        at_pcb(disp_c[0], disp_c[1] + 0, lid_top - lid_t - 0.1) translate([0, disp_win_dy, 0]) {
+            translate([-disp_win[0] / 2, -disp_win[1] / 2, 0]) cube([disp_win[0], disp_win[1], lid_t + 0.2]);
+        }
+        // botao de painel
+        at_pcb(btn_c[0], btn_c[1], lid_top - lid_t - 0.1) cylinder(d = btn_d, h = lid_t + 0.2);
+        // logo e nome gravados (a pecinha encaixa aqui)
+        at_pcb(logo_c[0], logo_c[1], lid_top - logo_depth) linear_extrude(logo_depth + 0.1) brand2d();
+        // aviso de tensao
         translate([off + 175, off + 8, lid_top - 0.6]) linear_extrude(1) text("127/220 V", size = 3.2, halign = "center", font = "Liberation Sans:style=Bold");
         // recortes das paredes da base que passam pela tampa (borda dos bornes ate a junta)
     }
@@ -155,14 +203,23 @@ module pcb_dummy() {
     color("gainsboro") { at_pcb(2.2, 78.5, top_z) cylinder(d = 0.1, h = 0.1); at_pcb(2.2, 78.5, top_z) cube([13.6, 11, 10.5]); at_pcb(60.8, 19.5, top_z) cube([12.4, 9, 10.5]); }
 }
 
+graphite = "#2a313a";
+teal = "#2dd4bf";
+module inlay_placed() { at_pcb(logo_c[0], logo_c[1], lid_top - logo_depth) linear_extrude(logo_depth - 0.1) offset(delta = -logo_fit) brand2d(); }
+
 if (view == "assembled") {
-    base();
+    color(graphite) base();
     pcb_dummy();
-    color("white", 0.35) lid();
+    color(graphite, 0.55) lid();
+    color(teal) inlay_placed();
 } else if (view == "exploded") {
-    base();
+    color(graphite) base();
     pcb_dummy();
-    translate([0, 0, 45]) color("white", 0.6) lid();
+    translate([0, 0, 45]) { color(graphite) lid(); color(teal) inlay_placed(); }
+} else if (view == "top") {
+    color(graphite) lid(); color(teal) inlay_placed();
+} else if (view == "inlay") {
+    linear_extrude(logo_depth - 0.1) offset(delta = -logo_fit) brand2d();
 } else if (view == "base") {
     base();
 } else if (view == "lid") {
