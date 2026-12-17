@@ -6,6 +6,7 @@ Run with KiCad's bundled Python after gen_pcb.py:
     (run Freerouting on carrier.dsn -> carrier.ses)
     route.py import   -> applies carrier.ses, fills GND zones, saves the board
 
+Four copper layers: F.Cu, In1.Cu (GND plane), In2.Cu (+3V3 plane), B.Cu.
 Net classes follow current, not taste: the 12 V bus carries every pump at
 once (fused at 5 A in the box), each channel at most 0.75 A, the 5 V/3V3
 rails a few hundred mA. Widths are for 1 oz outer copper with ~10 C rise.
@@ -16,6 +17,10 @@ import sys
 
 import pcbnew
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import circuit  # noqa: E402
+
+W, H = circuit.BOARD_W, circuit.BOARD_H
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, "..", "carrier")
 PCB, PRO, DSN, SES = BASE + ".kicad_pcb", BASE + ".kicad_pro", BASE + ".dsn", BASE + ".ses"
@@ -23,10 +28,15 @@ PCB, PRO, DSN, SES = BASE + ".kicad_pcb", BASE + ".kicad_pro", BASE + ".dsn", BA
 CLASSES = [
     # name, track mm, clearance mm, via dia, via drill, patterns
     ("Default", 0.25, 0.2, 0.6, 0.3, []),
-    ("Bus12V", 1.0, 0.25, 0.9, 0.5, ["+12V", "+12V_SW", "+12V_PUMP"]),
+    # the mains side is routed wide with generous spacing; the 6 mm to everything
+    # else comes from carrier.kicad_dru and the keep-out band in add_keepouts()
+    ("Mains", 1.0, 2.5, 1.0, 0.5, ["AC_L_IN", "AC_L", "AC_N"]),
+    # IRM-60-12 output to the pump switch: up to 5 A over ~120 mm
+    ("Trunk12V", 2.0, 0.25, 1.0, 0.5, ["+12V"]),
+    ("Bus12V", 1.0, 0.25, 0.9, 0.5, ["+12V_SW", "+12V_PUMP"]),
     ("Pump", 0.8, 0.25, 0.8, 0.4, ["CH*_POS", "CH*_NEG", "REED_A"]),
     ("Bridge", 0.5, 0.2, 0.8, 0.4, ["CH9_VM", "CH9_OUT1", "CH9_OUT2", "CH9_A"]),
-    ("Supply", 0.6, 0.2, 0.7, 0.35, ["+5V", "+5V_DK", "SW5", "+3V3", "GND"]),
+    ("Supply", 0.6, 0.2, 0.7, 0.35, ["+5V", "SW5", "SW3", "+3V3", "GND"]),
 ]
 
 
@@ -55,15 +65,28 @@ def write_project():
     }
     with open(PRO, "w") as f:
         json.dump(pro, f, indent=2)
+    with open(BASE + ".kicad_dru", "w") as f:
+        f.write("""(version 1)
+# Primary (mains) copper keeps 6 mm from every secondary net: reinforced
+# insulation between the IRM-60-12 AC pins and anything on the low-voltage side.
+(rule "mains-to-secondary"
+  (condition "A.NetClass == 'Mains' && B.NetClass != 'Mains'")
+  (constraint clearance (min 6mm)))
+""")
 
 
-def add_gnd_zones(board):
-    """Caller must start from a board without GND zones (finalize.py strips them)."""
+def add_gnd_zones(board, layers=None):
+    """Caller must start from a board without GND zones (finalize.py strips them).
+    The board has four copper layers: In1.Cu is the solid GND plane, In2.Cu the +3V3 plane."""
     gnd = board.FindNet("/GND") or board.FindNet("GND")
-    for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+    v33 = board.FindNet("/+3V3") or board.FindNet("+3V3")
+    have = {z.GetLayer() for z in board.Zones() if not z.GetIsRuleArea()}
+    for layer in (layers or (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)):
+        if layer in have:
+            continue
         z = pcbnew.ZONE(board)
         z.SetLayer(layer)
-        z.SetNet(gnd)
+        z.SetNet(v33 if layer == pcbnew.In2_Cu else gnd)
         z.SetLocalClearance(pcbnew.FromMM(0.3))
         z.SetMinThickness(pcbnew.FromMM(0.25))
         z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
@@ -71,9 +94,43 @@ def add_gnd_zones(board):
         z.SetThermalReliefSpokeWidth(pcbnew.FromMM(0.5))
         o = z.Outline()
         o.NewOutline()
-        for x, y in ((0.5, 0.5), (99.5, 0.5), (99.5, 99.5), (0.5, 99.5)):
+        for x, y in ((0.5, 0.5), (W - 0.5, 0.5), (W - 0.5, H - 0.5), (0.5, H - 0.5)):
             o.Append(pcbnew.FromMM(x), pcbnew.FromMM(y))
         board.Add(z)
+    add_keepouts(board)
+
+
+def rule_area(board, rect, tracks, vias, fills, name=""):
+    x0, y0, x1, y1 = rect
+    z = pcbnew.ZONE(board)
+    z.SetIsRuleArea(True)
+    z.SetZoneName(name)
+    z.SetDoNotAllowTracks(tracks)
+    z.SetDoNotAllowVias(vias)
+    z.SetDoNotAllowPads(False)
+    z.SetDoNotAllowFootprints(False)
+    z.SetDoNotAllowZoneFills(fills)
+    ls = pcbnew.LSET()
+    for layer in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+        ls.AddLayer(layer)
+    z.SetLayerSet(ls)
+    o = z.Outline()
+    o.NewOutline()
+    for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+        o.Append(pcbnew.FromMM(x), pcbnew.FromMM(y))
+    board.Add(z)
+
+
+def add_keepouts(board):
+    """No GND pour inside the mains region, and a 6 mm band around it where
+    nothing of the secondary side may put a track, via or pour."""
+    if any(z.GetZoneName().startswith("mains-") for z in board.Zones()):
+        return
+    px0, py0, px1, py1 = circuit.PRIMARY
+    h = circuit.HALO
+    rule_area(board, circuit.PRIMARY, False, False, True, "mains-region")
+    rule_area(board, (px0 - h, py0 - h, px0, py1), True, True, True, "mains-halo-left")
+    rule_area(board, (px0, py0 - h, px1, py0), True, True, True, "mains-halo-top")
 
 
 def edge_keepout(board):
@@ -81,7 +138,7 @@ def edge_keepout(board):
     see KiCad's copper-to-edge rule, and once put a via 0.2 mm from the edge.
     finalize.py strips it with the other zones; pours keep their own margin."""
     w = 0.9
-    for x0, y0, x1, y1 in ((0, 0, 100, w), (0, 100 - w, 100, 100), (0, 0, w, 100), (100 - w, 0, 100, 100)):
+    for x0, y0, x1, y1 in ((0, 0, W, w), (0, H - w, W, H), (0, 0, w, H), (W - w, 0, W, H)):
         z = pcbnew.ZONE(board)
         z.SetIsRuleArea(True)
         z.SetDoNotAllowTracks(True)
@@ -102,12 +159,14 @@ def edge_keepout(board):
 
 def export():
     write_project()
-    # GND is routed as ordinary tracks (a plane in the DSN lets Freerouting
-    # assume connectivity the poured copper may not deliver); pours come after.
+    # GND goes to the solid In1.Cu plane through vias; the outer pours come after.
     import finalize  # zones go as text: Remove() then Add() crashes pcbnew 10
     finalize.strip_zones()
     board = pcbnew.LoadBoard(PCB)
     edge_keepout(board)
+    # no mains keep-outs here: Freerouting throws NullPointerExceptions on connections whose pads
+    # sit next to rule areas; add_gnd_zones() adds them after routing and the DRC checks the result
+    add_gnd_zones(board, (pcbnew.In1_Cu, pcbnew.In2_Cu))   # the planes Freerouting drops GND / 3V3 pads onto
     if "--keep-tracks" not in sys.argv:
         for t in list(board.GetTracks()):
             board.Remove(t)
@@ -141,8 +200,13 @@ def add_labels(board):
             n, name = v.split(" ", 1)
             text(board, n, cx, top - 3.2, 1.0)
             text(board, name, cx, top - 1.6, 0.8)
-        elif v in ("12V IN", "REED"):
+        elif v == "REED":
             text(board, v, cx, top - 1.6, 1.0)
+        elif v == "AC IN":
+            text(board, "ENTRADA AC 127-220 V", cx - 8.0, top - 4.5, 1.0)
+            text(board, "FASE   NEUTRO", cx - 8.0, top - 2.8, 0.8)
+        elif v == "USB-C":
+            text(board, "USB-C", cx, top - 1.6, 0.9)
         elif v in ("TFT ST7735", "BOTAO", "I2C EXP"):
             text(board, v.split(" ")[0], cx, top - 0.9, 0.8)
         elif v in ("ULTRASSOM A02", "BOIA"):
@@ -154,13 +218,48 @@ def add_labels(board):
         elif v == "CR2032":
             cy = pcbnew.ToMM(bb.GetCenter().y)
             text(board, "CR2032 (+ para cima)", cx, cy + 5.0, 0.8)
-    text(board, "IARA carrier v0.3  ESP32-S3-DevKitC-1", 70.0, 62.0, 1.0)
-    text(board, "USB ->", 93.0, 26.0, 0.9)
+    text(board, "IARA carrier v0.4", 60.0, 62.0, 1.0)
+    px0, py0, px1, py1 = circuit.PRIMARY
+    text(board, "ALTA TENSAO - 127/220 V AC", (px0 + px1) / 2, py0 + 3.0, 1.0)
+
+
+def route_mains(board):
+    """Hand-route the mains nets (Freerouting never closes them): wide tracks on
+    F.Cu, laid out by gen_pcb.py so L and N never cross."""
+    ac = ("AC_L_IN", "AC_L", "AC_N")
+    for t in list(board.GetTracks()):
+        if t.GetNetname().lstrip("/") in ac:
+            board.Remove(t)
+    pads = {}
+    for fp in board.GetFootprints():
+        for pad in fp.Pads():
+            pads[(fp.GetValue(), pad.GetNumber())] = (pcbnew.ToMM(pad.GetPosition().x), pcbnew.ToMM(pad.GetPosition().y))
+    def seg(net, a, b, width=1.2):
+        ni = board.FindNet("/" + net) or board.FindNet(net)
+        t = pcbnew.PCB_TRACK(board)
+        t.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(a[0]), pcbnew.FromMM(a[1])))
+        t.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(b[0]), pcbnew.FromMM(b[1])))
+        t.SetWidth(pcbnew.FromMM(width))
+        t.SetLayer(pcbnew.F_Cu)
+        t.SetNet(ni)
+        board.Add(t)
+    def path(net, *pts):
+        for a, b in zip(pts, pts[1:]):
+            seg(net, a, b)
+    j1, j2 = pads[("AC IN", "1")], pads[("AC IN", "2")]
+    f1, f2 = pads[("T3.15A 250V", "1")], pads[("T3.15A 250V", "2")]
+    v1, v2 = pads[("14D471K", "1")], pads[("14D471K", "2")]
+    p1, p2 = pads[("IRM-60-12", "1")], pads[("IRM-60-12", "2")]
+    path("AC_L_IN", j1, f1)
+    path("AC_L", f2, v1, p1)
+    nx = v2[0]
+    path("AC_N", j2, (j2[0], j2[1] - 5.0), (nx, j2[1] - 5.0), v2, (nx, p2[1]), p2)
 
 
 def do_import():
     board = pcbnew.LoadBoard(PCB)
     ok = pcbnew.ImportSpecctraSES(board, SES)
+    route_mains(board)
     add_gnd_zones(board)
     add_labels(board)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())

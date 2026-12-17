@@ -16,7 +16,15 @@ SOT23 = "Package_TO_SOT_SMD:SOT-23"
 TERM35 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal"
 TERM35_3 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal"
 TERM508 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
-FUSEHOLDER = "Fuse:Fuseholder_Clip-5x20mm_Littelfuse_111_Inline_P20.00x5.00mm_D1.05mm_Horizontal"
+FUSE372 = "Fuse:Fuse_Littelfuse_372_D8.50mm"
+# board outline (mm): the original 100 x 100 carrier plus a 100 mm strip on the right
+# for the ESP32-S3 module, USB-C and the mains supply
+BOARD_W, BOARD_H = 200.0, 100.0
+# primary (mains) region: AC terminal, fuse, varistor and the module's AC pins live
+# here and nowhere else; the secondary side keeps a clear band around it
+PRIMARY = (170.0, 40.0, 200.0, 100.0)
+HALO = 6.0
+SLOT = (166.5, 62.0, 167.5, 97.0)   # milled slot between the secondary strip and the primary region
 SWITCH = "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
 HDR = "Connector_PinHeader_2.54mm:PinHeader_1x%02d_P2.54mm_Vertical"
 
@@ -52,9 +60,9 @@ B = "power"
 # keeps it inside its own keepout, so the autorouter and the pours never touch it.
 part("J", "Connector:Screw_Terminal_01x02", "AC IN", TERM508,
      {"1": "AC_L_IN", "2": "AC_N"}, B, note="Entrada 127/220 V: 1 = fase, 2 = neutro")
-part("F", "Device:Fuse", "T3.15A 250V", FUSEHOLDER,
-     {"1": "AC_L_IN", "2": "AC_L"}, B, lcsc="VERIFICAR",
-     note="Fusivel de acao retardada 5x20, aguenta o inrush do modulo (60 A a 230 V); 3,15 A cobre 127 V (1,8 A tipico)")
+part("F", "Device:Fuse", "T3.15A 250V", FUSE372,
+     {"1": "AC_L_IN", "2": "AC_L"}, B, lcsc="C178794",
+     note="Littelfuse 37213150411 (TR5, acao retardada, corpo plastico selado, 250 V); aguenta o inrush do modulo (60 A a 230 V) e 3,15 A cobre 127 V (1,8 A tipico). Conferir o passo de 5,08 mm no datasheet")
 part("RV", "Device:Varistor", "14D471K", "Varistor:RV_Disc_D15.5mm_W5mm_P7.5mm",
      {"1": "AC_L", "2": "AC_N"}, B, note="Surto de rede, depois do fusivel: se queimar, o fusivel abre")
 part("PS", "Converter_ACDC:IRM-60-12", "IRM-60-12", "Converter_ACDC:Converter_ACDC_MeanWell_IRM-60-xx_THT",

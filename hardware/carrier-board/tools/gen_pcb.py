@@ -23,9 +23,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "carrier.kicad_pcb")
 NETLIST = os.path.join(HERE, "..", "carrier.net")
 FPDIR = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/"
-W, H = 100.0, 100.0
+W, H = circuit.BOARD_W, circuit.BOARD_H
+W0 = 100.0   # the original carrier; the strip x > W0 holds the ESP32, USB-C and the mains supply
 
 board = pcbnew.BOARD()
+board.SetCopperLayerCount(4)
 mm = pcbnew.FromMM
 
 
@@ -105,24 +107,29 @@ def edge(x0, y0, x1, y1):
 
 for a, b in (((0, 0), (W, 0)), ((W, 0), (W, H)), ((W, H), (0, H)), ((0, H), (0, 0))):
     edge(a[0], a[1], b[0], b[1])
+sx0, sy0, sx1, sy1 = circuit.SLOT
+for a, b in (((sx0, sy0), (sx1, sy0)), ((sx1, sy0), (sx1, sy1)), ((sx1, sy1), (sx0, sy1)), ((sx0, sy1), (sx0, sy0))):
+    edge(a[0], a[1], b[0], b[1])
 
 holes = [p["ref"] for p in by_block("mech")]
-for ref, (x, y) in zip(holes, ((3.5, 3.5), (W - 3.5, 3.5), (3.5, H - 3.5), (W - 3.5, H - 3.5))):
+for ref, (x, y) in zip(holes, ((3.5, 3.5), (W0 - 3.5, 3.5), (3.5, H - 3.5), (W0 - 3.5, H - 3.5))):
     place(ref, x, y)
 
 # --------------------------------------------- bottom edge: power terminals
 # terminal openings face the bottom edge (rotation 180)
-order = [ref_of("power", "12V IN")]
+ac_in = ref_of("power", "AC IN")
+order = [ac_in]   # the first slot stays empty: the old 12 V entry column (TVS, bulk cap, pours)
 for n in range(1, 9):
     order.append(ref_of("ch%d" % n, [p["value"] for p in by_block("ch%d" % n) if p["value"].startswith("CH%d " % n)][0]))
     if n == 7:
         order.append(ref_of("ch7", "REED"))
 widths = [width(r, 180) for r in order]
-gap = (W - 15 - sum(widths)) / (len(order) - 1)
+gap = (W0 - 15 - sum(widths)) / (len(order) - 1)
 x = 7.5
 centers = {}
 for r, w in zip(order, widths):
-    place_center(r, x + w / 2, H - 5.2, 180)
+    if r != ac_in:
+        place_center(r, x + w / 2, H - 5.2, 180)
     centers[r] = x + w / 2
     x += w + gap
 
@@ -149,24 +156,57 @@ extras.insert(0, [p["ref"] for p in by_block("ch7") if p["value"] == "10k"][1])
 for i, r in enumerate(extras):
     place_center(r, cx + (-1.6 if i % 2 == 0 else 1.6), 64 + (i // 2) * 4.5, 90 if fps[r].GetPadCount() == 2 else 0)
 
-# ------------------------------------------------- DevKit sockets (top right)
-# Rotation 90 runs the pins along +X. Pin 22 (GND/5V end, where the USB
-# connectors are) sits near the right edge so the USB ports overhang it.
-j1 = ref_of("devkit", "DevKit J1")
-j3 = ref_of("devkit", "DevKit J3")
-pitch = 2.54
-x_pin22 = W - 4.0
-x_pin1 = x_pin22 - 21 * pitch
-for r, y in ((j1, 37.0), (j3, 37.0 - 22.86)):
-    for rot in (90, 270):
-        place(r, 0, 0, rot)
-        pads = {pd.GetNumber(): pd.GetPosition() for pd in fps[r].Pads()}
-        if pads["22"].x > pads["1"].x:
-            break
-    place(r, x_pin1, y, rot)
-dk_caps = [p["ref"] for p in by_block("devkit") if p["prefix"] == "C"]
-place_center(dk_caps[0], x_pin1 - 7.5, 31.0)   # 1000 uF next to the 3V3 pins
-place_center(dk_caps[1], x_pin1 + 2.0, 40.6, 0)
+# ---------------------------------------------------- strip x > 100 mm
+# Mains side (bottom right, inside circuit.PRIMARY): AC terminal on the bottom
+# edge, fuse and varistor above it, the IRM-60-12 above them with its AC pins
+# at the right end and its DC pins at the left end (toward the board).
+irm = ref_of("power", "IRM-60-12")
+# Mains lines are laid out so route.route_mains() can hand-route them with no crossing:
+# L runs up x = 191.5 (terminal pin 1, fuse, varistor pin 1, IRM AC/L), N runs up x = 184
+# (terminal pin 2, varistor pin 2) and turns east at y = 43.25 into IRM AC/N.
+MAINS_L_X, MAINS_N_X = 191.5, 184.0
+place(irm, MAINS_L_X, 50.0, 180)        # AC pins (191.5, 50) and (191.5, 43.25); DC pins at x = 115.5
+place(ac_in, MAINS_L_X, H - 5.1, 180)   # pin 1 at x = 191.5, pin 2 at x = 186.42
+place(ref_of("power", "T3.15A 250V"), MAINS_L_X, 83.0, 90)    # pin 1 at y = 83, pin 2 at y = 77.9
+place(ref_of("power", "14D471K"), MAINS_L_X, 62.0, 180)       # pin 1 (L) at x = 191.5, pin 2 (N) at x = 184
+
+# ESP32-S3 module on the bottom edge, antenna pointing off the board (rotation 180).
+mcu = {}
+for p in by_block("mcu"):
+    mcu.setdefault(p["value"], []).append(p["ref"])
+esp = mcu["ESP32-S3-WROOM-1-N8"][0]
+place(esp, 124.0, 87.25, 180)
+place_center(mcu["1000uF 10V"][0], 106.0, 78.0, 0)
+place_center(mcu["22uF 25V"][0], 108.5, 70.5, 0)
+place_center(mcu["100nF"][0], 113.0, 70.5, 90)
+for i, r in enumerate(mcu["10k"] + mcu["1uF"]):
+    place_center(r, 139.5 + (i % 3) * 2.8, 70.5, 90)
+place_center(mcu["RESET"][0], 142.0, 80.0, 90)
+place_center(mcu["BOOT"][0], 142.0, 88.0, 90)
+
+# USB-C on the bottom edge, between the antenna keep-out and the mains region
+usb = {}
+for p in by_block("usb"):
+    usb.setdefault(p["value"], []).append(p["ref"])
+place(usb["USB-C"][0], 156.0, H - 4.0, 0)   # pads inside, mouth overhangs the bottom edge
+place_center(usb["USBLC6-2SC6"][0], 156.0, 84.0, 90)
+for i, r in enumerate(usb["4.7k"]):
+    place_center(r, 151.5 + i * 2.8, 90.5, 90)
+
+# 3.3 V buck below the IRM body, board temperature sensor next to its DC pins
+pw3 = {p["ref"]: p for p in by_block("power")}
+get3 = lambda v: [r for r, p in pw3.items() if p["value"] == v]  # noqa: E731
+place_center(get3("AP63203WU")[0], 112.0, 63.0, 0)
+place_center(get3("10uF 50V")[1], 106.5, 63.0, 90)
+place_center(get3("100nF")[2], 112.0, 67.2, 0)
+place_center(get3("4.7uH")[1], 120.0, 63.0, 0)
+place_center(get3("22uF 25V")[2], 128.5, 60.5, 0)
+place_center(get3("22uF 25V")[3], 128.5, 65.5, 0)
+tmp = {}
+for p in by_block("temp"):
+    tmp.setdefault(p["value"], []).append(p["ref"])
+place_center(tmp["LM75BD"][0], 104.0, 30.0, 0)
+place_center(tmp["100nF"][0], 104.0, 35.0, 0)
 
 # --------------------------------------------------- top strip: headers
 hdr_y = 4.2

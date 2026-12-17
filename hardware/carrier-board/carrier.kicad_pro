@@ -37,6 +37,42 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)"
       },
       {
+        "name": "Mains",
+        "track_width": 1.0,
+        "clearance": 2.5,
+        "via_diameter": 1.0,
+        "via_drill": 0.5,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0,
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "pcb_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
+        "name": "Trunk12V",
+        "track_width": 2.0,
+        "clearance": 0.25,
+        "via_diameter": 1.0,
+        "via_drill": 0.5,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "diff_pair_width": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0,
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "pcb_color": "rgba(0, 0, 0, 0.000)"
+      },
+      {
         "name": "Bus12V",
         "track_width": 1.0,
         "clearance": 0.25,
@@ -114,11 +150,35 @@
     },
     "netclass_patterns": [
       {
-        "netclass": "Bus12V",
+        "netclass": "Mains",
+        "pattern": "AC_L_IN"
+      },
+      {
+        "netclass": "Mains",
+        "pattern": "/AC_L_IN"
+      },
+      {
+        "netclass": "Mains",
+        "pattern": "AC_L"
+      },
+      {
+        "netclass": "Mains",
+        "pattern": "/AC_L"
+      },
+      {
+        "netclass": "Mains",
+        "pattern": "AC_N"
+      },
+      {
+        "netclass": "Mains",
+        "pattern": "/AC_N"
+      },
+      {
+        "netclass": "Trunk12V",
         "pattern": "+12V"
       },
       {
-        "netclass": "Bus12V",
+        "netclass": "Trunk12V",
         "pattern": "/+12V"
       },
       {
@@ -203,19 +263,19 @@
       },
       {
         "netclass": "Supply",
-        "pattern": "+5V_DK"
-      },
-      {
-        "netclass": "Supply",
-        "pattern": "/+5V_DK"
-      },
-      {
-        "netclass": "Supply",
         "pattern": "SW5"
       },
       {
         "netclass": "Supply",
         "pattern": "/SW5"
+      },
+      {
+        "netclass": "Supply",
+        "pattern": "SW3"
+      },
+      {
+        "netclass": "Supply",
+        "pattern": "/SW3"
       },
       {
         "netclass": "Supply",

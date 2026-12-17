@@ -143,10 +143,10 @@ def add_power_pours():
     board = load()
     link_to_schematic(board)
     route.add_gnd_zones(board)
-    # DevKit GND pins sit between tracks that starve their thermal spokes, and
+    # ESP32 module GND pins sit between tracks that starve their thermal spokes, and
     # the DRV8871 exposed pad is its heat path: tie them solid to the pour
     for fp in board.GetFootprints():
-        if fp.GetValue().startswith("DevKit") or fp.GetValue() == "DRV8871DDAR":
+        if fp.GetValue().startswith("ESP32") or fp.GetValue() == "DRV8871DDAR":
             for pad in fp.Pads():
                 if pad.GetNetname() == "GND":
                     pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)

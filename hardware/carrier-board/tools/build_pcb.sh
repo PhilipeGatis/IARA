@@ -17,7 +17,7 @@ for MP in 100 150 80 120 60 200; do
     $KPY tools/gen_pcb.py 2>/dev/null | grep wrote
     $KPY tools/route.py export 2>/dev/null | grep dsn
     rm -f carrier.ses
-    java -Djava.awt.headless=true -jar "$FR" -de carrier.dsn -do carrier.ses -mp $MP \
+    java -Djava.awt.headless=true -jar "$FR" -de carrier.dsn -do carrier.ses --router.max_passes=$MP --router.job_timeout=00:05:00 \
         --router.optimizer.enabled=false --gui.enabled=false 2>&1 | grep incomplete_count | tail -1
     $KPY tools/route.py import 2>/dev/null | grep ses
     $CLI pcb drc --format json -o drc-import.json carrier.kicad_pcb >/dev/null 2>&1

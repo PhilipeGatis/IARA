@@ -1,0 +1,6 @@
+(version 1)
+# Primary (mains) copper keeps 6 mm from every secondary net: reinforced
+# insulation between the IRM-60-12 AC pins and anything on the low-voltage side.
+(rule "mains-to-secondary"
+  (condition "A.NetClass == 'Mains' && B.NetClass != 'Mains'")
+  (constraint clearance (min 6mm)))

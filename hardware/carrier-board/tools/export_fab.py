@@ -23,7 +23,7 @@ PCB = os.path.join(ROOT, "carrier.kicad_pcb")
 FAB = os.path.join(ROOT, "fab")
 GER = os.path.join(FAB, "gerbers")
 CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
-LAYERS = "F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
+LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
 
 
 def cli(*args):
@@ -44,6 +44,9 @@ with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
 print("gerbers:", len(os.listdir(GER)), "files ->", zpath)
 
 # ------------------------------------------------------------------- BOM
+pending = [p["ref"] for p in circuit.PARTS if p["bom"] and p["lcsc"] == "VERIFICAR"]
+if pending:
+    raise SystemExit("codigo LCSC ainda por verificar: " + ",".join(pending))
 groups = {}
 for p in circuit.PARTS:
     if not p["bom"]:
