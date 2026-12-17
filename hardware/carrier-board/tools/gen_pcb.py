@@ -201,8 +201,12 @@ place_center([p["ref"] for p in by_block("us") if p["value"].startswith("100uF")
 
 bat = ref_of("rtc", "CR2032")
 place_center(bat, 30.0, 49.5, 0)
-place_center(ref_of("rtc", "DS3231SN#"), 88.0, 47.0, 90)
-rsmall = [p["ref"] for p in by_block("rtc") if fps[p["ref"]].GetPadCount() == 2 and p["ref"] != bat]
+rtc = ref_of("rtc", "PCF8563T")
+place_center(rtc, 88.0, 47.0, 0)
+place_center(ref_of("rtc", "32.768kHz"), 82.8, 45.8, 90)   # next to OSCI/OSCO (pins 1-2)
+place_center(ref_of("rtc", "BAT54C"), 94.5, 51.0, 0)       # below the RTC, clear of the DevKit row
+rsmall = [p["ref"] for p in by_block("rtc") if fps[p["ref"]].GetPadCount() == 2
+          and p["ref"] != bat and p["value"] != "32.768kHz"]
 for i, r in enumerate(rsmall):
     place_center(r, 85.0 + i * 2.6, 56.0, 90)
 

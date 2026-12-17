@@ -8,9 +8,9 @@ Dados da placa
 - Quantidade: 2 a 5 unidades (gostaria do preço para 2 e para 5)
 - Dimensões: 100 x 100 mm, 2 camadas, FR-4 1,6 mm, cobre 1 oz, máscara verde, silkscreen branco, acabamento HASL sem chumbo (ou o padrão de vocês)
 - Montagem: face superior apenas
-  - SMD: 127 peças (0603, 0805, 1206, 2512, SOT-23, TSOT-23-6, SOIC-8, HSOP-8 com pad térmico, SOIC-16W, SMA, SMB, capacitores eletrolíticos SMD)
+  - SMD: 129 peças (0603, 0805, 1206, 2512, SOT-23, TSOT-23-6, SOIC-8, HSOP-8 com pad térmico, cristal 3215, SMA, SMB, capacitores eletrolíticos SMD)
   - PTH: 21 peças (bornes de parafuso 3,5 e 5,08 mm, barras de pinos 2,54 mm, 2 soquetes fêmea 1x22 2,54 mm, suporte de bateria CR2032)
-- Total: 148 componentes, 43 itens diferentes na lista de materiais
+- Total: 150 componentes, 45 itens diferentes na lista de materiais
 - Componentes: preferência para vocês comprarem todos (turnkey). A lista traz o código LCSC de cada item como referência; equivalentes são aceitos se tiverem as mesmas especificações.
 
 Arquivos em anexo

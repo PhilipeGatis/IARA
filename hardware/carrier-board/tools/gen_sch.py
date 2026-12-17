@@ -112,7 +112,7 @@ BLOCKS = {
     # name: (x, y, width, title)
     "power": (20, 40, 400, "ENTRADA 12 V, PROTECAO E FONTE 5 V"),
     "devkit": (440, 40, 170, "SOQUETE ESP32-S3-DevKitC-1"),
-    "rtc": (630, 40, 190, "RTC DS3231 + I2C"),
+    "rtc": (630, 40, 190, "RTC PCF8563 + I2C"),
     "ssr": (20, 470, 150, "SSR DO CANISTER"),
     "tft": (180, 470, 150, "VISOR TFT (TAMPA)"),
     "btn": (340, 470, 110, "BOTAO (TAMPA)"),

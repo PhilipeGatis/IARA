@@ -120,7 +120,7 @@ shunt = [r for r, v in values.items() if v.startswith("0.5R")][0]
 check({pin_net(shunt, "1"), pin_net(shunt, "2")} == {"CH9_OUT1", "CH9_A"}
       and pin_net(ina, "8") == "CH9_OUT1" and pin_net(ina, "7") == "CH9_A",
       "INA219 le o shunt em serie com a saida A")
-check(pin_net(ina, "1") == "GND" and pin_net(ina, "2") == "GND", "INA219 no endereco 0x40 (DS3231 fica em 0x68)")
+check(pin_net(ina, "1") == "GND" and pin_net(ina, "2") == "GND", "INA219 no endereco 0x40 (RTC PCF8563 fica em 0x51)")
 
 # 8. No single-pin nets.
 lonely = [n for n, nodes in nets.items() if len(nodes) < 2 and not n.startswith("unconnected")]

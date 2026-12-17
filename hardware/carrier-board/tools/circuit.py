@@ -236,11 +236,17 @@ C("100nF", "FLOAT", "GND", B)
 
 # ---------------------------------------------------------------- RTC / I2C
 B = "rtc"
-part("U", "Timer_RTC:DS3231M", "DS3231SN#", "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm",
-     dict({"VCC": "+3V3", "VBAT": "VBAT", "SDA": "I2C_SDA", "SCL": "I2C_SCL",
-           "32KHZ": None, "~{INT}/SQW": None, "~{RST}": None},
-          **{str(p): "GND" for p in range(5, 14)}), B)
-C("100nF", "+3V3", "GND", B)
+# The RTC only has to keep the time across a power cut; NTP corrects it once
+# WiFi is up, so the cheapest part with a battery input will do. The PCF8563
+# has no VBAT pin, so a BAT54C picks whichever of 3V3 or the coin cell is higher.
+part("U", "Timer_RTC:PCF8563T", "PCF8563T", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+     {"OSCI": "RTC_XI", "OSCO": "RTC_XO", "~{INT}": None, "CLKO": None,
+      "VSS": "GND", "SDA": "I2C_SDA", "SCL": "I2C_SCL", "VDD": "RTC_VDD"}, B, note="I2C 0x51")
+part("Y", "Device:Crystal", "32.768kHz", "Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm",
+     {"1": "RTC_XI", "2": "RTC_XO"}, B)
+part("D", "Diode:BAT54C", "BAT54C", SOT23, {"1": "+3V3", "2": "VBAT", "3": "RTC_VDD"}, B,
+     note="3V3 ou bateria, o que for maior")
+C("100nF", "RTC_VDD", "GND", B)
 part("BT", "Device:Battery_Cell", "CR2032", "Battery:BatteryHolder_MYOUNG_BS-07-A1BJ001_CR2032",
      {"+": "VBAT", "-": "GND"}, B)
 C("100nF", "VBAT", "GND", B)
@@ -254,7 +260,7 @@ for _ in range(4):
     part("H", "Mechanical:MountingHole", "M3", "MountingHole:MountingHole_3.2mm_M3", {}, "mech", bom=False)
 
 # nets with no driving pin of their own (ERC power flags)
-POWER_FLAGS = ["+12V", "+5V", "+3V3", "GND", "VBAT", "CH9_VM"]
+POWER_FLAGS = ["+12V", "+5V", "+3V3", "GND", "VBAT", "CH9_VM", "RTC_VDD"]
 
 
 # JLCPCB/LCSC part numbers, checked on jlcpcb.com parts search 2026-11-11
@@ -264,14 +270,14 @@ LCSC = {
     "100R": "C22775", "33R": "C23140", "100nF": "C14663",
     "470k": "C23178", "100k": "C25803", "47k": "C25819", "22k": "C31850", "6.8k": "C23212",
     "1uF": "C15849", "AO4407A": "C16072",
-    "DRV8871DDAR": "C75864", "0.05R 1W": "C105390", "INA219AIDR": "C138706", "0.5R 1/2W": "C859934",
+    "DRV8871DDAR": "C75864", "0.05R 1W": "C127698", "INA219AIDR": "C138706", "0.5R 1/2W": "C859934",
     "22uF 25V": "C12891", "10uF 50V": "C13585",
     "470uF 25V": "C3445246", "470uF 16V": "C2977552", "1000uF 10V": "C48935400",
     "100uF 16V": "C2887276",
     "AP63205WU": "C2071056", "4.7uH": "C167220", "AO3400A": "C20917", "SS34": "C8678",
     "BAT54S": "C7420333", "SMBJ15A": "C19077569",
     "PTC 0.75A hold": "C369169", "PTC 0.5A hold": "C369168",
-    "DS3231SN#": "C9866", "CR2032": "C2979167", "LED green": "C2297",
+    "PCF8563T": "C7440", "32.768kHz": "C32346", "BAT54C": "C37704", "CR2032": "C2979167", "LED green": "C2297",
     "12V IN": "C474952", "REED": "C466970",
     "DevKit J1": "C41376161", "DevKit J3": "C41376161",
     "TFT ST7735": "C492407", "SSR CANISTER": "C474893", "SSR V SEL": "C2894926", "ULTRASSOM A02": "C2691448",
