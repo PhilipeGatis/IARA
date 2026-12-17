@@ -78,7 +78,7 @@ export default function HomeTab({ status }: { status: AQStatus | null }) {
     const levelValid = rawPct !== null;
     const pct = levelValid ? Math.max(0, Math.min(100, Math.round(rawPct))) : 0;
     const levelTone = !levelValid ? 'text-muted' : pct < 25 ? 'text-danger' : pct < 50 ? 'text-warn' : 'text-accent2';
-    const levelBar = !levelValid ? 'bg-muted' : pct < 25 ? 'bg-danger' : pct < 50 ? 'bg-warn' : 'bg-accent2';
+    const levelBar = !levelValid ? 'bg-muted' : pct < 25 ? 'bg-gradient-to-r from-danger to-warn' : pct < 50 ? 'bg-gradient-to-r from-warn to-accent2' : 'bg-gradient-to-r from-accent2 to-accent';
 
     // COMPLETE and ERROR are terminal, not running. Gating on `!== 'IDLE'`
     // left the abort button up permanently after the first cycle, with no way
@@ -155,7 +155,7 @@ export default function HomeTab({ status }: { status: AQStatus | null }) {
                 </div>
 
                 <div className="flex items-end justify-between gap-3">
-                    <div className={`font-mono text-5xl font-bold leading-none tabular-nums ${levelTone}`}>
+                    <div className={`text-6xl font-semibold leading-none tracking-tight tabular-nums ${levelTone}`}>
                         {status && levelValid ? pct : '--'}
                         <span className="text-2xl">%</span>
                     </div>
@@ -169,7 +169,7 @@ export default function HomeTab({ status }: { status: AQStatus | null }) {
                     ) : null}
                 </div>
 
-                <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-white/10">
+                <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
                     <div className={`h-full transition-all duration-500 ease-out ${levelBar}`} style={{ width: `${pct}%` }} />
                 </div>
 

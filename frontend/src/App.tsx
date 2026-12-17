@@ -94,12 +94,18 @@ const clockOf = (t?: string) => {
   return m ? `${m[1]}:${m[2]}` : t;
 };
 
+const Ico = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+
 const TABS = [
-  { id: 'home', icon: '🏠', key: 'nav.home' },
-  { id: 'tpa', icon: '💧', key: 'nav.tpa' },
-  { id: 'ferts', icon: '🧪', key: 'nav.ferts' },
-  { id: 'logs', icon: '📋', key: 'nav.logs' },
-  { id: 'config', icon: '⚙️', key: 'nav.config' },
+  { id: 'home', icon: <Ico d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-5h4v5h4.5V10" />, key: 'nav.home' },
+  { id: 'tpa', icon: <Ico d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0c0-4.3 6-10.5 6-10.5Z" />, key: 'nav.tpa' },
+  { id: 'ferts', icon: <Ico d="M9.5 3.5h5M10.5 3.5v6L5.6 18a2 2 0 0 0 1.8 3h9.2a2 2 0 0 0 1.8-3l-4.9-8.5v-6M8 15h8" />, key: 'nav.ferts' },
+  { id: 'logs', icon: <Ico d="M8 4.5h8a2 2 0 0 1 2 2v13l-3-1.8-3 1.8-3-1.8-3 1.8v-13a2 2 0 0 1 2-2ZM9 9h6M9 12.5h4" />, key: 'nav.logs' },
+  { id: 'config', icon: <Ico d="M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM6 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z" />, key: 'nav.config' },
 ] as const;
 
 function AppContent() {
@@ -195,7 +201,7 @@ function AppContent() {
       {/* Outside the header: its backdrop-blur would trap a fixed overlay. */}
       {dialog}
       {/* Header */}
-      <header className="sticky top-0 z-20 border-b border-border/60 bg-card/95 shadow-md backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-white/[0.06] bg-bg/70 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-[640px] items-center gap-2.5 px-4 py-2.5 lg:max-w-[1100px]">
           <span
             className={`h-2.5 w-2.5 flex-none rounded-full ${wifiDot ? 'bg-accent2 shadow-[0_0_8px_var(--accent2)]' : 'bg-danger shadow-[0_0_8px_var(--danger)]'
@@ -203,7 +209,7 @@ function AppContent() {
             title={wifiDot ? 'online' : 'offline'}
           />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[15px] font-medium leading-tight tracking-wide">IARA</h1>
+            <h1 className="truncate bg-gradient-to-r from-accent2 to-accent bg-clip-text text-[17px] font-bold leading-tight tracking-[0.28em] text-transparent">IARA</h1>
           </div>
 
           {/* State at a glance, on every tab: lit when active, dimmed when not.
@@ -307,9 +313,9 @@ function AppContent() {
         {tab === 'config' && <ConfigTab status={status} uiVersion={uiVersion} />}
       </main>
 
-      {/* Bottom Navigation */}
-      <nav className="tabs fixed bottom-0 left-0 right-0 z-30 border-t border-border/60 bg-card/95 pb-[var(--safe-b)] shadow-[0_-2px_10px_rgba(0,0,0,0.5)] backdrop-blur">
-        <div className="mx-auto flex w-full max-w-[640px] justify-around px-1">
+      {/* Bottom Navigation: floating glass pill */}
+      <nav className="tabs fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(var(--safe-b)+10px)]">
+        <div className="mx-auto flex w-full max-w-[480px] justify-around rounded-full border border-white/10 bg-card/80 p-1.5 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.8)] backdrop-blur-xl">
           {TABS.map((tb) => {
             const active = tab === tb.id;
             return (
@@ -317,12 +323,11 @@ function AppContent() {
                 key={tb.id}
                 onClick={() => setTab(tb.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg transition-colors active:bg-white/10 ${active ? 'text-accent' : 'text-muted'
+                className={`flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full transition-all active:scale-95 ${active ? 'bg-accent2/15 text-accent2' : 'text-muted hover:text-text'
                   }`}
               >
-                <span className={`absolute inset-x-3 top-0 h-0.5 rounded-full ${active ? 'bg-accent' : 'bg-transparent'}`} />
-                <span className="text-xl leading-none">{tb.icon}</span>
-                <span className="text-[11px] font-medium leading-none tracking-wide">{t(tb.key)}</span>
+                {tb.icon}
+                <span className="text-[10px] font-semibold leading-none tracking-wide">{t(tb.key)}</span>
               </button>
             );
           })}

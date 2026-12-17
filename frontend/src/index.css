@@ -4,22 +4,22 @@
 
 :root {
   /* Channel triples power Tailwind's alpha modifiers (bg-accent/20 etc.). */
-  --bg-rgb: 18 18 18;
-  --card-rgb: 30 30 30;
-  --card2-rgb: 42 42 42;
-  --accent-rgb: 144 202 249;
+  --bg-rgb: 10 14 20;
+  --card-rgb: 18 25 35;
+  --card2-rgb: 27 36 49;
+  --accent-rgb: 125 211 252;
   /* Material Blue 200 */
-  --accent2-rgb: 128 203 196;
+  --accent2-rgb: 94 234 212;
   /* Material Teal 200 */
-  --good-rgb: 129 199 132;
+  --good-rgb: 74 222 128;
   /* Material Green 300 */
-  --warn-rgb: 255 183 77;
+  --warn-rgb: 251 191 36;
   /* Material Orange 300 */
-  --danger-rgb: 239 83 80;
+  --danger-rgb: 248 113 113;
   /* Material Red 400 */
-  --text-rgb: 232 232 232;
-  --muted-rgb: 170 170 170;
-  --border-rgb: 74 74 74;
+  --text-rgb: 236 242 247;
+  --muted-rgb: 148 163 184;
+  --border-rgb: 51 65 85;
 
   /* Literal forms, for arbitrary values like shadow-[0_0_8px_var(--accent)] */
   --bg: rgb(var(--bg-rgb));
@@ -35,10 +35,10 @@
   --border: rgb(var(--border-rgb));
 
   /* Ink that sits on top of a filled accent surface */
-  --on-accent: #10171d;
+  --on-accent: #04161b;
 
   /* Chrome heights, so content padding can track the real nav */
-  --nav-h: 58px;
+  --nav-h: 78px;
   --safe-b: env(safe-area-inset-bottom, 0px);
 
   color-scheme: dark;
@@ -52,8 +52,12 @@ html {
 }
 
 body {
-  font-family: 'Roboto', system-ui, sans-serif;
-  background: var(--bg);
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
+  background:
+    radial-gradient(900px 420px at 15% -8%, rgb(var(--accent2-rgb) / 0.10), transparent 60%),
+    radial-gradient(700px 380px at 100% 0%, rgb(var(--accent-rgb) / 0.08), transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--text);
   min-height: 100vh;
   overflow-x: clip;
@@ -147,7 +151,7 @@ body.ap-mode .tab-pane {
 
   /* ── Surfaces ─────────────────────────────────────────────── */
   .card {
-    @apply rounded-2xl bg-card p-4 shadow-md;
+    @apply rounded-[22px] border border-white/[0.07] bg-card/80 bg-gradient-to-b from-white/[0.05] to-transparent p-4 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.7)] backdrop-blur-sm;
   }
 
   .card-h {
@@ -155,7 +159,7 @@ body.ap-mode .tab-pane {
   }
 
   .card-t {
-    @apply text-xs font-bold uppercase tracking-[0.14em] text-muted;
+    @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-muted;
   }
 
   /* Divider between grouped subsections inside one card */
@@ -194,26 +198,26 @@ body.ap-mode .tab-pane {
   }
 
   .inp {
-    @apply h-11 w-full min-w-0 rounded-lg border border-border bg-white/5 px-3 text-sm text-text outline-none transition-colors placeholder:text-muted/70 focus:border-accent focus:bg-white/10;
+    @apply h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm text-text outline-none transition placeholder:text-muted/70 focus:border-accent2/70 focus:bg-white/[0.07] focus:ring-4 focus:ring-accent2/10;
   }
 
   /* ── Buttons — every one clears a 44px touch target ───────── */
   .btn {
-    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-1.5 rounded-xl px-4 text-center text-sm font-bold leading-tight tracking-wide transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35 disabled:shadow-none disabled:grayscale;
+    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-1.5 rounded-full px-5 text-center text-sm font-semibold leading-tight tracking-wide transition-all active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35 disabled:shadow-none disabled:grayscale;
   }
 
   .btn-xs {
-    @apply min-h-[36px] rounded-lg px-3 text-[11px] uppercase tracking-wider;
+    @apply min-h-[36px] rounded-full px-3.5 text-[11px] uppercase tracking-wider;
   }
 
   /* One colour for "the main action of this card". btn-p was blue and
      btn-p2 teal for the same role, so the screen read as two kinds of save. */
   .btn-p {
-    @apply bg-accent2 text-[color:var(--on-accent)] shadow-sm hover:brightness-110;
+    @apply bg-gradient-to-br from-accent2 to-accent text-[color:var(--on-accent)] shadow-[0_6px_18px_-6px_rgb(var(--accent2-rgb)/0.6)] hover:brightness-110;
   }
 
   .btn-p2 {
-    @apply bg-accent2 text-[color:var(--on-accent)] shadow-sm hover:brightness-110;
+    @apply bg-gradient-to-br from-accent2 to-accent text-[color:var(--on-accent)] shadow-[0_6px_18px_-6px_rgb(var(--accent2-rgb)/0.6)] hover:brightness-110;
   }
 
   .btn-a {
@@ -242,17 +246,17 @@ body.ap-mode .tab-pane {
 
   .btn-n,
   .btn-s {
-    @apply border border-border bg-white/5 text-text hover:bg-white/10;
+    @apply border border-white/10 bg-white/[0.05] text-text hover:bg-white/10;
   }
 
   /* ── Pills / chips ────────────────────────────────────────── */
   .pill {
-    @apply inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider;
+    @apply inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em];
   }
 
   /* ── Notice blocks ────────────────────────────────────────── */
   .note {
-    @apply rounded-xl border px-4 py-3;
+    @apply rounded-2xl border px-4 py-3;
   }
 
   .note-w {
