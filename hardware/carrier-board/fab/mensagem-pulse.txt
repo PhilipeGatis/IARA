@@ -1,0 +1,18 @@
+Olá, boa tarde! Vi o site da Pulse EMS e gostaria de enviar um projeto para análise e orçamento de montagem (SMD + THT, turn-key ou parcial).
+
+Projeto: placa de controle para automação de aquário (protótipo, pessoa física).
+- Placa: 184 x 100 mm, 4 camadas, FR-4 1,6 mm, HASL sem chumbo, com um rasgo fresado de 1 x 31 mm
+- Montagem: face superior; 170 componentes, 53 itens diferentes (SMD de 0603 a SOIC-8/HSOP-8, módulo ESP32-S3, USB-C, e THT: módulo de fonte AC-DC Mean Well IRM-30-12, varistor, fusível radial, bornes e barras de pino)
+- Quantidade: protótipo, 2 a 5 unidades (gostaria do preço para 2 e para 5)
+- Etapa do produto: protótipo, ainda sem série
+
+Arquivos que posso enviar: Gerbers (zip), BOM (com código LCSC de cada item como referência) e arquivo de posição (CPL).
+
+Perguntas:
+1. Vocês atendem pessoa física e protótipos nessa quantidade? Existe pedido mínimo?
+2. Preço e prazo para 2 e 5 placas, separando placa, componentes e montagem.
+3. Vocês fabricam a placa nua ou preciso enviar já fabricada? Compram os componentes (turn-key) ou aceitam componentes consignados?
+4. Fazem a montagem THT manual dos itens de alta tensão (módulo AC-DC, varistor, fusível)?
+5. Qual inspeção está incluída (AOI/raio-X/teste funcional)?
+
+Obrigado!
