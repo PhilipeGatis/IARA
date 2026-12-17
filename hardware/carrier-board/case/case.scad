@@ -33,19 +33,19 @@ lid_t = 2.5;
 lip_h = 3; lip_t = 1.2; lip_gap = 0.25;
 
 // ---- Painel frontal (tampa): display, botao, logo ----
-// Display TFT ST7735 1,8" (modulo vermelho comum, 128x160). CONFIRA com paquimetro e ajuste.
+// Display TFT 2,8" ILI9341 (modulo vermelho comum, 240x320, com ou sem touch). CONFIRA com paquimetro e ajuste.
 disp_c   = [36, 52];     // centro na placa (x, y)
-disp_w   = 34.5;         // largura do modulo (eixo x)
-disp_h   = 57.0;         // comprimento do modulo (eixo y)
-disp_t   = 4.2;          // espessura do modulo ate a face do vidro (vidro + placa + componentes)
-disp_win = [29.5, 36.5]; // janela visivel (area ativa + 0,8 mm de folga)
-disp_win_dy = -6.0;      // a janela fica deslocada para a frente (lado oposto aos pinos, que ficam atras)
+disp_w   = 50.0;         // largura do modulo (eixo x)
+disp_h   = 86.0;         // comprimento do modulo (eixo y)
+disp_t   = 4.8;          // espessura do modulo ate a face do vidro (vidro + placa + componentes)
+disp_win = [44.5, 59.0]; // janela visivel (area ativa + 0,8 mm de folga)
+disp_win_dy = -9.0;      // a janela fica deslocada para a frente (lado oposto aos pinos, que ficam atras)
 disp_clr = 0.4;          // folga do bolso
 // Botao de painel (push button): furo de 12 mm e o padrao dos botoes metalicos de 12 mm
-btn_c = [70, 52];
+btn_c = [73, 52];
 btn_d = 12.3;
 // Logo: arquivo docs/logo.svg (gota da IARA), gravada na tampa e impressa tambem como pecinha para trocar de cor
-logo_c = [88, 63];
+logo_c = [94, 63];
 logo_h = 30;             // altura da gota em mm
 logo_depth = 0.8;
 logo_fit = 0.15;         // folga da pecinha no rebaixo
@@ -128,7 +128,7 @@ module display_pocket() {
     // pinos do lado de +y da placa = lado de tras da caixa (case y maior)
     difference() {
         translate([-iw / 2 - wt, -ih / 2 - wt, 0]) cube([iw + 2 * wt, ih + 2 * wt, hh + 0.05]);
-        translate([-iw / 2, -ih / 2, 1.4]) cube([iw, ih + wt + 0.2, hh - 1.4]);                       // espaco do modulo + saida dos pinos (y+)
+        translate([-iw / 2, -ih / 2, 1.4]) cube([iw, ih + wt + 0.2, hh - 1.4 + 0.2]);                       // espaco do modulo + saida dos pinos (y+)
         translate([-iw / 2 + 1.2, -ih / 2, -0.1]) cube([iw - 2.4, ih + wt + 0.2, 1.6]);          // vao sob o modulo (sobra o trilho de 1,2 mm)
     }
 }
