@@ -110,8 +110,8 @@ def net_for(p, pin):
 
 BLOCKS = {
     # name: (x, y, width, title)
-    "power": (20, 40, 400, "ENTRADA 12 V, PROTECAO E FONTE 5 V"),
-    "devkit": (440, 40, 170, "SOQUETE ESP32-S3-DevKitC-1"),
+    "power": (20, 40, 400, "ENTRADA 127/220 V, FONTE 12 V, 5 V E 3,3 V"),
+    "mcu": (440, 40, 170, "ESP32-S3-WROOM-1 INTEGRADO"),
     "rtc": (630, 40, 190, "RTC PCF8563 + I2C"),
     "ssr": (20, 470, 150, "SSR DO CANISTER"),
     "tft": (180, 470, 150, "VISOR TFT (TAMPA)"),
@@ -119,6 +119,8 @@ BLOCKS = {
     "us": (460, 470, 200, "ULTRASSOM A02YYUW (GX12)"),
     "float": (670, 470, 150, "BOIA (GX12)"),
     "mech": (20, 560, 150, "FIXACAO"),
+    "usb": (840, 470, 200, "USB-C (GRAVACAO E LOG)"),
+    "temp": (1050, 470, 120, "TEMPERATURA"),
     "ch9": (840, 40, 330, "CANAL 9 - PONTE H (eletrolise tipo Chihiros Doctor ou peristaltica reversivel)"),
     "hb": (20, 620, 800, "HEARTBEAT - CORTE DO 12V DAS BOMBAS SE O FIRMWARE TRAVAR + MONITOR DE CORRENTE"),
 }

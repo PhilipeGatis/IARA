@@ -57,26 +57,41 @@ for n in range(1, 9):
     check(len(pd) == 1, "%s tem pull-down 10k para GND" % g)
     check(any(r in refs("CH%d_CTL" % n) for r in rs), "%s tem resistor serie vindo do GPIO" % g)
 
-# 3. GPIO map on the DevKit socket (ESP32-S3-DevKitC-1 header order).
-J1 = ["3V3", "3V3", "RST", 4, 5, 6, 7, 15, 16, 17, 18, 8, 3, 46, 9, 10, 11, 12, 13, 14, "5V", "GND"]
-J3 = ["GND", 43, 44, 1, 2, 42, 41, 40, 39, 38, 37, 36, 35, 0, 45, 48, 47, 21, 20, 19, "GND", "GND"]
-sock1 = [r for r, v in values.items() if v == "DevKit J1"][0]
-sock3 = [r for r, v in values.items() if v == "DevKit J3"][0]
+# 3. GPIO map on the ESP32-S3-WROOM-1 module (pin number -> GPIO).
+MOD_GPIO = {4: 4, 5: 5, 6: 6, 7: 7, 8: 15, 9: 16, 10: 17, 11: 18, 12: 8, 13: 19, 14: 20,
+            15: 3, 16: 46, 17: 9, 18: 10, 19: 11, 20: 12, 21: 13, 22: 14, 23: 21, 24: 47,
+            25: 48, 26: 45, 27: 0, 28: 35, 29: 36, 30: 37, 31: 38, 32: 39, 33: 40, 34: 41,
+            35: 42, 36: 44, 37: 43, 38: 2, 39: 1}
+mod = [r for r, v in values.items() if v.startswith("ESP32-S3-WROOM-1")][0]
 gpio = {}
-for sock, order in ((sock1, J1), (sock3, J3)):
-    for i, g in enumerate(order):
-        net = pin_net(sock, str(i + 1))
-        if isinstance(g, int) and net and not net.startswith("unconnected"):
-            gpio[g] = net
+for pin, g in MOD_GPIO.items():
+    net = pin_net(mod, str(pin))
+    if net and not net.startswith("unconnected"):
+        gpio[g] = net
 print("     mapa GPIO -> rede:", ", ".join("GPIO%d=%s" % kv for kv in sorted(gpio.items())))
-for strap in (0, 3, 45, 46):
+for strap in (3, 45, 46):
     check(strap not in gpio, "GPIO%d (strapping) livre" % strap)
+check(gpio.get(0) == "BOOT", "GPIO0 so no botao BOOT (strapping)")
 for psram in (35, 36, 37):
     check(psram not in gpio, "GPIO%d (PSRAM octal) livre" % psram)
-for usb in (19, 20):
-    check(usb not in gpio, "GPIO%d (USB) livre" % usb)
-check(pin_net(sock1, "21") == "+5V_DK", "5V da DevKit vem pelo diodo (+5V_DK)")
-check(len(refs("+5V_DK")) == 2, "+5V_DK liga so o diodo e o pino 5V")
+check(gpio.get(19) == "USB_DM" and gpio.get(20) == "USB_DP", "GPIO19/20 = D-/D+ do USB nativo")
+check(pin_net(mod, "1") == "GND" and pin_net(mod, "2") == "+3V3", "modulo: GND no pino 1, 3V3 no pino 2")
+check(pin_net(mod, "3") == "EN", "EN no pino 3, com pull-up e RC")
+check(any(values[r] == "AP63203WU" for r in refs("+3V3")), "3,3 V vem do AP63203WU")
+check(len(refs("+5V_DK")) == 0, "nao sobrou rede +5V_DK da DevKit")
+
+# 3b. Mains. L, N and the fused line reach only the AC parts; the module's
+# output reaches nothing on the primary side.
+AC_PARTS = {"AC IN", "T3.15A 250V", "14D471K", "IRM-60-12"}
+for net in ("AC_L_IN", "AC_L", "AC_N"):
+    check({values[r] for r in refs(net)} <= AC_PARTS, "%s so toca pecas do lado da rede" % net)
+check({values[r] for r in refs("AC_L")} == {"T3.15A 250V", "14D471K", "IRM-60-12"},
+      "AC_L (depois do fusivel) liga fusivel, varistor e modulo")
+iso = {r for r in values if values[r] == "IRM-60-12"}   # the isolation barrier itself
+check(not ((refs("AC_L") | refs("AC_N")) & (refs("+12V") | refs("GND")) - iso),
+      "so o modulo isolado liga a rede ao lado de 12 V / GND")
+check(any(values[r] == "SS34" for r in refs("VBUS") & refs("+5V")), "VBUS entra no +5V so pelo SS34")
+check(any(values[r] == "LM75BD" for r in refs("I2C_SDA")), "sensor de temperatura LM75BD no I2C (0x48)")
 
 # 4. Inputs from outside the box are clamped.
 for net in ("FLOAT", "US_RX", "REED_DIV"):

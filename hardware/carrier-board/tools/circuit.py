@@ -16,6 +16,8 @@ SOT23 = "Package_TO_SOT_SMD:SOT-23"
 TERM35 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal"
 TERM35_3 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal"
 TERM508 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+FUSEHOLDER = "Fuse:Fuseholder_Clip-5x20mm_Littelfuse_111_Inline_P20.00x5.00mm_D1.05mm_Horizontal"
+SWITCH = "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
 HDR = "Connector_PinHeader_2.54mm:PinHeader_1x%02d_P2.54mm_Vertical"
 
 PARTS = []
@@ -45,15 +47,26 @@ def clamp(net, block):
 
 # ---------------------------------------------------------------- power input
 B = "power"
-part("J", "Connector:Screw_Terminal_01x02", "12V IN", TERM508,
-     {"1": "+12V", "2": "GND"}, B, note="Vem do fusivel T5A que ja existe na caixa")
+# --- Mains input. Everything on nets AC_L_IN, AC_L, AC_N is the primary side
+# of the Mean Well module: gen_pcb.py places it fixed, routes it by hand and
+# keeps it inside its own keepout, so the autorouter and the pours never touch it.
+part("J", "Connector:Screw_Terminal_01x02", "AC IN", TERM508,
+     {"1": "AC_L_IN", "2": "AC_N"}, B, note="Entrada 127/220 V: 1 = fase, 2 = neutro")
+part("F", "Device:Fuse", "T3.15A 250V", FUSEHOLDER,
+     {"1": "AC_L_IN", "2": "AC_L"}, B, lcsc="VERIFICAR",
+     note="Fusivel de acao retardada 5x20, aguenta o inrush do modulo (60 A a 230 V); 3,15 A cobre 127 V (1,8 A tipico)")
+part("RV", "Device:Varistor", "14D471K", "Varistor:RV_Disc_D15.5mm_W5mm_P7.5mm",
+     {"1": "AC_L", "2": "AC_N"}, B, note="Surto de rede, depois do fusivel: se queimar, o fusivel abre")
+part("PS", "Converter_ACDC:IRM-60-12", "IRM-60-12", "Converter_ACDC:Converter_ACDC_MeanWell_IRM-60-xx_THT",
+     {"1": "AC_L", "2": "AC_N", "3": "+12V", "4": "GND"}, B,
+     note="Classe II, 12 V 5 A, isolacao 4,2 kVac, protecao de curto/sobrecarga/sobretensao, EMI classe B embutido")
 part("D", "Device:D_Zener", "SMBJ15A", "Diode_SMD:D_SMB", {"K": "+12V", "A": "GND"}, B,
-     note="Surto e polaridade invertida: conduz e abre o fusivel T5A da caixa")
+     note="Pico indutivo das bombas no 12 V: o modulo ja limita curto e sobretensao")
 CP("470uF 25V", "+12V", "GND", B, fp="Capacitor_SMD:CP_Elec_10x10.5")
 C("10uF 50V", "+12V", "GND", B, fp=C1206)
 C("100nF", "+12V", "GND", B)
 
-# 12 V -> 5 V buck
+# 12 V -> 5 V buck (also fed by USB when the mains is off, see below)
 part("U", "Regulator_Switching:AP63205WU", "AP63205WU", "Package_TO_SOT_SMD:TSOT-23-6",
      {"IN": "+12V", "EN": "+12V", "GND": "GND", "SW": "SW5", "BST": "BST5", "FB": "+5V"}, B)
 C("100nF", "BST5", "SW5", B, note="Bootstrap")
@@ -61,28 +74,70 @@ part("L", "Device:L", "4.7uH", "Inductor_SMD:L_Changjiang_FXL0630", {"1": "SW5",
 C("22uF 25V", "+5V", "GND", B, fp=C1206)
 C("22uF 25V", "+5V", "GND", B, fp=C1206)
 CP("470uF 16V", "+5V", "GND", B, fp="Capacitor_SMD:CP_Elec_6.3x7.7")
-part("D", "Diode:SS34", "SS34", "Diode_SMD:D_SMA", {"A": "+5V", "K": "+5V_DK"}, B,
-     note="Impede que o 5 V da placa alimente a USB do PC")
+part("D", "Diode:SS34", "SS34", "Diode_SMD:D_SMA", {"A": "VBUS", "K": "+5V"}, B,
+     note="USB so alimenta a placa com a rede desligada; o 5 V da placa nunca volta para o PC")
+
+# 5 V -> 3.3 V buck for the ESP32-S3 module (the DevKit's AMS1117 is gone)
+part("U", "Regulator_Switching:AP63203WU", "AP63203WU", "Package_TO_SOT_SMD:TSOT-23-6",
+     {"IN": "+5V", "EN": "+5V", "GND": "GND", "SW": "SW3", "BST": "BST3", "FB": "+3V3"}, B,
+     note="3,3 V fixo, 2 A: folga para o pico do WiFi (~0,5 A) mais sensores e RTC")
+C("100nF", "BST3", "SW3", B, note="Bootstrap")
+part("L", "Device:L", "4.7uH", "Inductor_SMD:L_Changjiang_FXL0630", {"1": "SW3", "2": "+3V3"}, B)
+C("10uF 50V", "+5V", "GND", B, fp=C1206, note="Entrada do buck de 3,3 V")
+C("22uF 25V", "+3V3", "GND", B, fp=C1206)
+C("22uF 25V", "+3V3", "GND", B, fp=C1206)
 
 # test points (bare pads, not in the BOM)
 for net in ("+12V", "+5V", "+3V3", "GND"):
     part("TP", "Connector:TestPoint", net, "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm",
          {"1": net}, B, bom=False)
 
-# ------------------------------------------------------------ DevKit sockets
-B = "devkit"
-J1 = ["+3V3", "+3V3", "EN", "CH1_CTL", "CH2_CTL", "CH3_CTL", "CH4_CTL", "CH5_CTL",
-      "CH6_CTL", "CH7_CTL", "CH8_CTL", "CAN_CTL", None, None, "BTN", "TFT_CS",
-      "TFT_MOSI_MCU", "TFT_SCK_MCU", "TFT_DC", "HB", "+5V_DK", "GND"]
-J3 = ["GND", None, None, "US_RX", "US_TX", "FLOAT", "REED_SENSE", "I2C_SCL", "I2C_SDA",
-      None, None, None, None, None, None, "CH9_B_CTL", "CH9_A_CTL", "PUMP_SENSE", None, None, "GND", "GND"]
-part("J", "Connector_Generic:Conn_01x22", "DevKit J1", "Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical",
-     {str(i + 1): n for i, n in enumerate(J1)}, B,
-     note="ESP32-S3-DevKitC-1, lado J1: 3V3 3V3 RST 4 5 6 7 15 16 17 18 8 3 46 9 10 11 12 13 14 5V GND")
-part("J", "Connector_Generic:Conn_01x22", "DevKit J3", "Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical",
-     {str(i + 1): n for i, n in enumerate(J3)}, B,
-     note="ESP32-S3-DevKitC-1, lado J3: GND TX RX 1 2 42 41 40 39 38 37 36 35 0 45 48 47 21 20 19 GND GND")
-CP("1000uF 10V", "+3V3", "GND", B, fp="Capacitor_SMD:CP_Elec_8x10.5", note="Colado no soquete: correcao do brownout")
+# ------------------------------------------------------- ESP32-S3 module
+B = "mcu"
+part("U", "RF_Module:ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N8", "RF_Module:ESP32-S3-WROOM-1",
+     {"GND": "GND", "3V3": "+3V3", "EN": "EN",
+      "IO4": "CH1_CTL", "IO5": "CH2_CTL", "IO6": "CH3_CTL", "IO7": "CH4_CTL",
+      "IO15": "CH5_CTL", "IO16": "CH6_CTL", "IO17": "CH7_CTL", "IO18": "CH8_CTL",
+      "IO8": "CAN_CTL", "IO9": "BTN", "IO10": "TFT_CS", "IO11": "TFT_MOSI_MCU",
+      "IO12": "TFT_SCK_MCU", "IO13": "TFT_DC", "IO14": "HB",
+      "IO1": "US_RX", "IO2": "US_TX", "IO42": "FLOAT", "IO41": "REED_SENSE",
+      "IO40": "I2C_SCL", "IO39": "I2C_SDA", "IO48": "CH9_B_CTL", "IO47": "CH9_A_CTL",
+      "IO21": "PUMP_SENSE", "IO0": "BOOT", "USB_D-": "USB_DM", "USB_D+": "USB_DP",
+      "IO3": None, "IO46": None, "IO45": None, "IO35": None, "IO36": None, "IO37": None,
+      "IO38": None, "RXD0": None, "TXD0": None}, B,
+     note="Antena na borda da placa, sem cobre nem GND sob ela. Sem PSRAM: GPIO35-37 ficam livres")
+CP("1000uF 10V", "+3V3", "GND", B, fp="Capacitor_SMD:CP_Elec_8x10.5",
+   note="Correcao do brownout, agora junto ao pino 3V3 do modulo")
+C("100nF", "+3V3", "GND", B)
+C("22uF 25V", "+3V3", "GND", B, fp=C1206, note="Perto do pino 3V3 do modulo")
+# reset and download mode
+R("10k", "+3V3", "EN", B, note="Pull-up do EN")
+C("1uF", "EN", "GND", B, note="Atraso de power-on")
+part("SW", "Switch:SW_Push", "RESET", SWITCH, {"1": "EN", "2": "GND"}, B)
+R("10k", "+3V3", "BOOT", B, note="GPIO0 alto = boot normal")
+part("SW", "Switch:SW_Push", "BOOT", SWITCH, {"1": "BOOT", "2": "GND"}, B,
+     note="Segurar BOOT e apertar RESET entra no modo de gravacao")
+
+# ----------------------------------------------------------------- USB-C
+B = "usb"
+part("J", "Connector:USB_C_Receptacle_USB2.0_16P", "USB-C", "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+     {"A1": "GND", "B12": "GND", "A12": "GND", "B1": "GND", "SH": "GND",
+      "A4": "VBUS", "B9": "VBUS", "A9": "VBUS", "B4": "VBUS",
+      "A5": "USB_CC1", "B5": "USB_CC2", "A6": "USB_DP", "B6": "USB_DP",
+      "A7": "USB_DM", "B7": "USB_DM", "A8": None, "B8": None}, B,
+     note="Gravacao e log pelo USB nativo do S3 (GPIO19/20), sem chip serial")
+R("4.7k", "USB_CC1", "GND", B, note="Rd: o PC liga o VBUS (4,7k fica dentro dos 5,1k +-20%)")
+R("4.7k", "USB_CC2", "GND", B)
+part("U", "Power_Protection:USBLC6-2SC6", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6",
+     {"1": "USB_DM", "6": "USB_DM", "3": "USB_DP", "4": "USB_DP", "2": "GND", "5": "VBUS"}, B,
+     note="ESD no D+/D-")
+
+# --------------------------------------------------- board temperature
+B = "temp"
+part("U", "Sensor_Temperature:LM75B", "LM75BD", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+     {"SDA": "I2C_SDA", "SCL": "I2C_SCL", "O.S.": None, "GND": "GND",
+      "A2": "GND", "A1": "GND", "A0": "GND", "+Vs": "+3V3"}, B,
+     note="I2C 0x48, perto do modulo AC: o firmware corta as bombas se esquentar")
 C("100nF", "+3V3", "GND", B)
 
 # ---------------------------------------------------------------- channels
@@ -260,7 +315,8 @@ for _ in range(4):
     part("H", "Mechanical:MountingHole", "M3", "MountingHole:MountingHole_3.2mm_M3", {}, "mech", bom=False)
 
 # nets with no driving pin of their own (ERC power flags)
-POWER_FLAGS = ["+12V", "+5V", "+3V3", "GND", "VBAT", "CH9_VM", "RTC_VDD"]
+# +12V and GND are driven by the IRM-60-12 output pins, so they need no flag
+POWER_FLAGS = ["+5V", "+3V3", "VBAT", "CH9_VM", "RTC_VDD", "VBUS", "AC_L_IN", "AC_L", "AC_N"]
 
 
 # JLCPCB/LCSC part numbers, checked on jlcpcb.com parts search 2026-11-11
@@ -278,8 +334,10 @@ LCSC = {
     "BAT54S": "C7420333", "SMBJ15A": "C19077569",
     "PTC 0.75A hold": "C369169", "PTC 0.5A hold": "C369168",
     "PCF8563T": "C7440", "32.768kHz": "C32346", "BAT54C": "C37704", "CR2032": "C2979167", "LED green": "C2297",
-    "12V IN": "C474952", "REED": "C466970",
-    "DevKit J1": "C41376161", "DevKit J3": "C41376161",
+    "AC IN": "C474952", "REED": "C466970",
+    "IRM-60-12": "C6577383", "ESP32-S3-WROOM-1-N8": "C2913198", "AP63203WU": "C780769",
+    "USBLC6-2SC6": "C7519", "USB-C": "C165948", "LM75BD": "C34565", "14D471K": "C2839523",
+    "RESET": "C318884", "BOOT": "C318884",
     "TFT ST7735": "C492407", "SSR CANISTER": "C474893", "SSR V SEL": "C2894926", "ULTRASSOM A02": "C2691448",
     "I2C EXP": "C2691448", "BOTAO": "C492401", "BOIA": "C492401",
 }
