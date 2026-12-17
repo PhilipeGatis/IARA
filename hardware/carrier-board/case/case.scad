@@ -216,6 +216,14 @@ if (view == "assembled") {
     color(graphite) base();
     pcb_dummy();
     translate([0, 0, 45]) { color(graphite) lid(); color(teal) inlay_placed(); }
+} else if (view == "cutaway") {
+    // montada, com a metade da tampa removida para ver a placa dentro
+    color(graphite) base();
+    pcb_dummy();
+    difference() {
+        union() { color(graphite) lid(); color(teal) inlay_placed(); }
+        translate([-1, -1, top_z - 5]) cube([out_w * 0.55, out_h + 2, 80]);
+    }
 } else if (view == "top") {
     color(graphite) lid(); color(teal) inlay_placed();
 } else if (view == "inlay") {
