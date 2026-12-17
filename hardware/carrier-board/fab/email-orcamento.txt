@@ -6,15 +6,16 @@ Gostaria de um orçamento de fabricação e montagem completa (turnkey) de uma p
 
 Dados da placa
 - Quantidade: 2 a 5 unidades (gostaria do preço para 2 e para 5)
-- Dimensões: 100 x 100 mm, 2 camadas, FR-4 1,6 mm, cobre 1 oz, máscara verde, silkscreen branco, acabamento HASL sem chumbo (ou o padrão de vocês)
+- Dimensões: 184 x 100 mm, 4 camadas, FR-4 1,6 mm, cobre 1 oz, máscara verde, silkscreen branco, acabamento HASL sem chumbo (ou o padrão de vocês)
+- Rasgo fresado (slot) de 1 x 31 mm no contorno, entre a área de alta tensão e o resto da placa (está na camada Edge.Cuts)
 - Montagem: face superior apenas
-  - SMD: 129 peças (0603, 0805, 1206, 2512, SOT-23, TSOT-23-6, SOIC-8, HSOP-8 com pad térmico, cristal 3215, SMA, SMB, capacitores eletrolíticos SMD)
-  - PTH: 21 peças (bornes de parafuso 3,5 e 5,08 mm, barras de pinos 2,54 mm, 2 soquetes fêmea 1x22 2,54 mm, suporte de bateria CR2032)
-- Total: 150 componentes, 45 itens diferentes na lista de materiais
-- Componentes: preferência para vocês comprarem todos (turnkey). A lista traz o código LCSC de cada item como referência; equivalentes são aceitos se tiverem as mesmas especificações.
+  - SMD: resistores/capacitores 0603/0805/1206/2512, SOT-23, TSOT-23-6, SOIC-8, HSOP-8 com pad térmico, módulo ESP32-S3-WROOM-1, USB-C, cristal 3215, diodos SMA/SMB, eletrolíticos SMD
+  - PTH: módulo de fonte AC-DC Mean Well IRM-30-12, varistor de disco, fusível radial selado, bornes de parafuso 3,5 e 5,08 mm, barras de pinos 2,54 mm, suporte de bateria CR2032
+- Total: 170 componentes, 53 itens diferentes na lista de materiais
+- Componentes: preferência para vocês comprarem todos (turnkey). A lista traz o código LCSC de cada item como referência; equivalentes são aceitos se tiverem as mesmas especificações. O módulo IRM-30-12 (C193294) e o fusível (C178794) não podem ser trocados por equivalentes sem me consultar.
 
 Arquivos em anexo
-- carrier-gerbers.zip – Gerbers e furação (gerados no KiCad 10)
+- carrier-gerbers.zip – Gerbers e furação (gerados no KiCad 10, 4 camadas)
 - carrier-bom.csv – lista de materiais (comentário, referência, footprint, código LCSC)
 - carrier-cpl.csv – posições de montagem (pick-and-place), em mm, face superior
 
