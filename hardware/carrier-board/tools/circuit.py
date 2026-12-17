@@ -22,9 +22,9 @@ FUSE372 = "Fuse:Fuse_Littelfuse_372_D8.50mm"
 BOARD_W, BOARD_H = 200.0, 100.0
 # primary (mains) region: AC terminal, fuse, varistor and the module's AC pins live
 # here and nowhere else; the secondary side keeps a clear band around it
-PRIMARY = (170.0, 40.0, 200.0, 100.0)
+PRIMARY = (170.0, 52.0, 200.0, 100.0)
 HALO = 6.0
-SLOT = (166.5, 62.0, 167.5, 97.0)   # milled slot between the secondary strip and the primary region
+SLOT = (166.5, 66.0, 167.5, 97.0)   # milled slot between the secondary strip and the primary region
 SWITCH = "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
 HDR = "Connector_PinHeader_2.54mm:PinHeader_1x%02d_P2.54mm_Vertical"
 

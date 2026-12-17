@@ -14,3 +14,4 @@ drc*.json
 
 # Loose Gerbers; fab/carrier-gerbers.zip holds the same files
 fab/gerbers/
+fr.log

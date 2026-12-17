@@ -160,69 +160,74 @@ for i, r in enumerate(extras):
 # Mains side (bottom right, inside circuit.PRIMARY): AC terminal on the bottom
 # edge, fuse and varistor above it, the IRM-60-12 above them with its AC pins
 # at the right end and its DC pins at the left end (toward the board).
-irm = ref_of("power", "IRM-60-12")
 # Mains lines are laid out so route.route_mains() can hand-route them with no crossing:
 # L runs up x = 191.5 (terminal pin 1, fuse, varistor pin 1, IRM AC/L), N runs up x = 184
-# (terminal pin 2, varistor pin 2) and turns east at y = 43.25 into IRM AC/N.
+# (terminal pin 2, varistor pin 2) and turns east into IRM AC/N.
+irm = ref_of("power", "IRM-60-12")
 MAINS_L_X, MAINS_N_X = 191.5, 184.0
-place(irm, MAINS_L_X, 50.0, 180)        # AC pins (191.5, 50) and (191.5, 43.25); DC pins at x = 115.5
+IRM_PY = 62.0
+place(irm, MAINS_L_X, IRM_PY, 180)      # AC pins (191.5, 62) and (191.5, 55.25); DC pins at x = 115.5
 place(ac_in, MAINS_L_X, H - 5.1, 180)   # pin 1 at x = 191.5, pin 2 at x = 186.42
-place(ref_of("power", "T3.15A 250V"), MAINS_L_X, 83.0, 90)    # pin 1 at y = 83, pin 2 at y = 77.9
-place(ref_of("power", "14D471K"), MAINS_L_X, 62.0, 180)       # pin 1 (L) at x = 191.5, pin 2 (N) at x = 184
+place(ref_of("power", "T3.15A 250V"), MAINS_L_X, 86.0, 90)    # pin 1 at y = 86, pin 2 at y = 80.9
+place(ref_of("power", "14D471K"), MAINS_L_X, 72.0, 180)       # pin 1 (L) at x = 191.5, pin 2 (N) at x = 184
 
-# ESP32-S3 module on the bottom edge, antenna pointing off the board (rotation 180).
+# ESP32-S3 module on the top edge, antenna pointing off the board (rotation 0), where the
+# DevKit used to sit and close to most of the signals it drives.
+ESP_X = 84.0
 mcu = {}
 for p in by_block("mcu"):
     mcu.setdefault(p["value"], []).append(p["ref"])
 esp = mcu["ESP32-S3-WROOM-1-N8"][0]
-place(esp, 124.0, 87.25, 180)
-place_center(mcu["1000uF 10V"][0], 106.0, 78.0, 0)
-place_center(mcu["22uF 25V"][0], 108.5, 70.5, 0)
-place_center(mcu["100nF"][0], 113.0, 70.5, 90)
+place(esp, ESP_X, 12.75, 0)
+place_center(mcu["1000uF 10V"][0], ESP_X - 17.0, 15.0, 0)
+place_center(mcu["22uF 25V"][0], ESP_X - 17.0, 22.0, 0)
+place_center(mcu["100nF"][0], ESP_X - 12.0, 5.8, 90)
 for i, r in enumerate(mcu["10k"] + mcu["1uF"]):
-    place_center(r, 139.5 + (i % 3) * 2.8, 70.5, 90)
-place_center(mcu["RESET"][0], 142.0, 80.0, 90)
-place_center(mcu["BOOT"][0], 142.0, 88.0, 90)
+    place_center(r, ESP_X + 12.5 + (i % 3) * 2.6, 16.0 + (i // 3) * 3.0, 90)
+place_center(mcu["RESET"][0], ESP_X + 16.0, 24.0, 90)
+place_center(mcu["BOOT"][0], ESP_X + 16.0, 30.0, 90)
 
-# USB-C on the bottom edge, between the antenna keep-out and the mains region
+# USB-C on the top edge right of the antenna keep-out, above the IRM body
 usb = {}
 for p in by_block("usb"):
     usb.setdefault(p["value"], []).append(p["ref"])
-place(usb["USB-C"][0], 156.0, H - 4.0, 0)   # pads inside, mouth overhangs the bottom edge
-place_center(usb["USBLC6-2SC6"][0], 156.0, 84.0, 90)
+place(usb["USB-C"][0], 125.0, 4.0, 180)    # pads inside, mouth overhangs the top edge
+place_center(usb["USBLC6-2SC6"][0], 125.0, 15.5, 90)
 for i, r in enumerate(usb["4.7k"]):
-    place_center(r, 151.5 + i * 2.8, 90.5, 90)
+    place_center(r, 120.5 + i * 2.8, 11.0, 90)
 
-# 3.3 V buck below the IRM body, board temperature sensor next to its DC pins
+# 3.3 V buck between the ESP32 and the IRM's DC pins, temperature sensor beside those pins
 pw3 = {p["ref"]: p for p in by_block("power")}
 get3 = lambda v: [r for r, p in pw3.items() if p["value"] == v]  # noqa: E731
-place_center(get3("AP63203WU")[0], 112.0, 63.0, 0)
-place_center(get3("10uF 50V")[1], 106.5, 63.0, 90)
-place_center(get3("100nF")[2], 112.0, 67.2, 0)
-place_center(get3("4.7uH")[1], 120.0, 63.0, 0)
-place_center(get3("22uF 25V")[2], 128.5, 60.5, 0)
-place_center(get3("22uF 25V")[3], 128.5, 65.5, 0)
+place_center(get3("AP63203WU")[0], 96.0, 38.0, 0)
+place_center(get3("10uF 50V")[1], 90.5, 38.0, 90)
+place_center(get3("100nF")[2], 96.0, 42.2, 0)
+place_center(get3("4.7uH")[0 + 1], 103.0, 38.0, 0)
+place_center(get3("22uF 25V")[2], 96.0, 33.0, 0)
+place_center(get3("22uF 25V")[3], 101.0, 33.0, 0)
 tmp = {}
 for p in by_block("temp"):
     tmp.setdefault(p["value"], []).append(p["ref"])
-place_center(tmp["LM75BD"][0], 104.0, 30.0, 0)
-place_center(tmp["100nF"][0], 104.0, 35.0, 0)
+place_center(tmp["LM75BD"][0], 104.0, 48.0, 0)
+place_center(tmp["100nF"][0], 104.0, 53.0, 0)
 
 # --------------------------------------------------- top strip: headers
 hdr_y = 4.2
-row = [ref_of("tft", "TFT ST7735"), ref_of("btn", "BOTAO"), ref_of("rtc", "I2C EXP")]
-x = 30.0
-for r in row:
-    w = width(r, 90)
-    place_center(r, x + w / 2, hdr_y, 90)
-    x += w + 2.5
+tft_j = ref_of("tft", "TFT ST7735")
+w = width(tft_j, 90)
+place_center(tft_j, 28.0 + w / 2, hdr_y, 90)
 for i, r in enumerate(p["ref"] for p in by_block("tft") if p["prefix"] == "R"):
     place_center(r, 33 + i * 3, 8.6, 0)
+# lid button and I2C expansion headers moved off the top edge (the antenna keep-out is there)
+btn_j = ref_of("btn", "BOTAO")
+place_center(btn_j, 47.0, 32.0, 90)
+bx = pcbnew.ToMM(fps[btn_j].GetPosition().x)
 for i, r in enumerate(p["ref"] for p in by_block("btn") if p["prefix"] != "J"):
-    place_center(r, fps[row[1]].GetPosition().x / 1e6 - 1 + i * 2.2, 8.6, 90)
+    place_center(r, bx - 1 + i * 2.2, 36.5, 90)
+place_center(ref_of("rtc", "I2C EXP"), 62.0, 32.0, 90)
 
 # SSR control terminal on the top edge, wire entry facing out
-place_center(ref_of("ssr", "SSR CANISTER"), 84.0, 4.8, 0)
+place_center(ref_of("ssr", "SSR CANISTER"), 54.0, 4.8, 0)
 
 # --------------------------------- middle band: sensors, SSR, RTC + battery
 mid_y = 46.0

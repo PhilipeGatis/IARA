@@ -17,8 +17,14 @@ for MP in 100 150 80 120 60 200; do
     $KPY tools/gen_pcb.py 2>/dev/null | grep wrote
     $KPY tools/route.py export 2>/dev/null | grep dsn
     rm -f carrier.ses
+    # Freerouting 2.1.0 sometimes ignores its own job timeout: run it in the background and kill it after 6 min
     java -Djava.awt.headless=true -jar "$FR" -de carrier.dsn -do carrier.ses --router.max_passes=$MP --router.job_timeout=00:05:00 \
-        --router.optimizer.enabled=false --gui.enabled=false 2>&1 | grep incomplete_count | tail -1
+        --router.optimizer.enabled=false --gui.enabled=false > fr.log 2>&1 &
+    FRPID=$!
+    for _ in $(seq 1 36); do kill -0 $FRPID 2>/dev/null || break; sleep 10; done
+    kill $FRPID 2>/dev/null || true
+    grep incomplete_count fr.log | tail -1
+    rm -f fr.log
     $KPY tools/route.py import 2>/dev/null | grep ses
     $CLI pcb drc --format json -o drc-import.json carrier.kicad_pcb >/dev/null 2>&1
     UNC=$(python3 -c "import json; print(len(json.load(open('drc-import.json'))['unconnected_items']))")
