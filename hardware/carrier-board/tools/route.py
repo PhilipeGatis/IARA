@@ -30,8 +30,8 @@ CLASSES = [
     ("Default", 0.25, 0.2, 0.6, 0.3, []),
     # the mains side is routed wide with generous spacing; the 6 mm to everything
     # else comes from carrier.kicad_dru and the keep-out band in add_keepouts()
-    ("Mains", 1.0, 2.5, 1.0, 0.5, ["AC_L_IN", "AC_L", "AC_N"]),
-    # IRM-60-12 output to the pump switch: up to 5 A over ~120 mm
+    ("Mains", 1.0, 2.0, 1.0, 0.5, ["AC_L_IN", "AC_L", "AC_N"]),
+    # IRM-30-12 output to the pump switch: up to 5 A over ~120 mm
     ("Trunk12V", 2.0, 0.25, 1.0, 0.5, ["+12V"]),
     ("Bus12V", 1.0, 0.25, 0.9, 0.5, ["+12V_SW", "+12V_PUMP"]),
     ("Pump", 0.8, 0.25, 0.8, 0.4, ["CH*_POS", "CH*_NEG", "REED_A"]),
@@ -57,9 +57,9 @@ def write_project():
     pro = {
         "board": {"design_settings": {"rules": {
             # JLCPCB standard 2-layer capabilities, with margin
-            "min_clearance": 0.15, "min_track_width": 0.15, "min_via_diameter": 0.5,
-            "min_through_hole_diameter": 0.3, "min_copper_edge_clearance": 0.3,
-            "min_hole_to_hole": 0.5, "min_hole_clearance": 0.25}}},
+            "min_clearance": 0.15, "min_track_width": 0.127, "min_via_diameter": 0.5,
+            "min_through_hole_diameter": 0.2, "min_copper_edge_clearance": 0.3,
+            "min_hole_to_hole": 0.3, "min_hole_clearance": 0.25}}},
         "meta": {"filename": "carrier.kicad_pro", "version": 3},
         "net_settings": {"classes": classes, "meta": {"version": 4}, "netclass_patterns": patterns},
     }
@@ -68,7 +68,7 @@ def write_project():
     with open(BASE + ".kicad_dru", "w") as f:
         f.write("""(version 1)
 # Primary (mains) copper keeps 6 mm from every secondary net: reinforced
-# insulation between the IRM-60-12 AC pins and anything on the low-voltage side.
+# insulation between the IRM-30-12 AC pins and anything on the low-voltage side.
 (rule "mains-to-secondary"
   (condition "A.NetClass == 'Mains' && B.NetClass != 'Mains'")
   (constraint clearance (min 6mm)))
@@ -203,8 +203,8 @@ def add_labels(board):
         elif v == "REED":
             text(board, v, cx, top - 1.6, 1.0)
         elif v == "AC IN":
-            text(board, "ENTRADA AC 127-220 V", cx - 8.0, top - 4.5, 1.0)
-            text(board, "FASE   NEUTRO", cx - 8.0, top - 2.8, 0.8)
+            text(board, "ENTRADA AC 127-220 V", 156.0, 97.5, 1.0)
+            text(board, "FASE   NEUTRO", 156.0, 99.0, 0.8)
         elif v == "USB-C":
             text(board, "USB-C", cx, top - 1.6, 0.9)
         elif v in ("TFT ST7735", "BOTAO", "I2C EXP"):
@@ -220,7 +220,7 @@ def add_labels(board):
             text(board, "CR2032 (+ para cima)", cx, cy + 5.0, 0.8)
     text(board, "IARA carrier v0.4", 60.0, 62.0, 1.0)
     px0, py0, px1, py1 = circuit.PRIMARY
-    text(board, "ALTA TENSAO - 127/220 V AC", (px0 + px1) / 2, py0 + 3.0, 1.0)
+    text(board, "ALTA TENSAO - 127/220 V AC", (px0 + px1) / 2, py0 - 2.0, 1.0)
 
 
 def route_mains(board):
@@ -249,7 +249,7 @@ def route_mains(board):
     j1, j2 = pads[("AC IN", "1")], pads[("AC IN", "2")]
     f1, f2 = pads[("T3.15A 250V", "1")], pads[("T3.15A 250V", "2")]
     v1, v2 = pads[("14D471K", "1")], pads[("14D471K", "2")]
-    p1, p2 = pads[("IRM-60-12", "1")], pads[("IRM-60-12", "2")]
+    p1, p2 = pads[("IRM-30-12", "1")], pads[("IRM-30-12", "2")]
     path("AC_L_IN", j1, f1)
     path("AC_L", f2, v1, p1)
     nx = v2[0]

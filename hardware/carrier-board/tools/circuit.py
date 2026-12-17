@@ -19,12 +19,12 @@ TERM508 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.0
 FUSE372 = "Fuse:Fuse_Littelfuse_372_D8.50mm"
 # board outline (mm): the original 100 x 100 carrier plus a 100 mm strip on the right
 # for the ESP32-S3 module, USB-C and the mains supply
-BOARD_W, BOARD_H = 200.0, 100.0
+BOARD_W, BOARD_H = 184.0, 100.0
 # primary (mains) region: AC terminal, fuse, varistor and the module's AC pins live
 # here and nowhere else; the secondary side keeps a clear band around it
-PRIMARY = (170.0, 52.0, 200.0, 100.0)
+PRIMARY = (152.0, 52.0, 184.0, 100.0)
 HALO = 6.0
-SLOT = (166.5, 66.0, 167.5, 97.0)   # milled slot between the secondary strip and the primary region
+SLOT = (148.5, 66.0, 149.5, 97.0)   # milled slot between the secondary strip and the primary region
 SWITCH = "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
 HDR = "Connector_PinHeader_2.54mm:PinHeader_1x%02d_P2.54mm_Vertical"
 
@@ -65,9 +65,9 @@ part("F", "Device:Fuse", "T3.15A 250V", FUSE372,
      note="Littelfuse 37213150411 (TR5, acao retardada, corpo plastico selado, 250 V); aguenta o inrush do modulo (60 A a 230 V) e 3,15 A cobre 127 V (1,8 A tipico). Conferir o passo de 5,08 mm no datasheet")
 part("RV", "Device:Varistor", "14D471K", "Varistor:RV_Disc_D15.5mm_W5mm_P7.5mm",
      {"1": "AC_L", "2": "AC_N"}, B, note="Surto de rede, depois do fusivel: se queimar, o fusivel abre")
-part("PS", "Converter_ACDC:IRM-60-12", "IRM-60-12", "Converter_ACDC:Converter_ACDC_MeanWell_IRM-60-xx_THT",
+part("PS", "Converter_ACDC:IRM-60-12", "IRM-30-12", "carrier:Converter_ACDC_MeanWell_IRM-30-xx_THT",
      {"1": "AC_L", "2": "AC_N", "3": "+12V", "4": "GND"}, B,
-     note="Classe II, 12 V 5 A, isolacao 4,2 kVac, protecao de curto/sobrecarga/sobretensao, EMI classe B embutido")
+     note="Classe II, 12 V 2,5 A (30 W; pico real ~1,6 A: 1 bomba + 1 solenoide por vez), isolacao 4,2 kVac, protecao de curto/sobrecarga/sobretensao, EMI classe B embutido")
 part("D", "Device:D_Zener", "SMBJ15A", "Diode_SMD:D_SMB", {"K": "+12V", "A": "GND"}, B,
      note="Pico indutivo das bombas no 12 V: o modulo ja limita curto e sobretensao")
 CP("470uF 25V", "+12V", "GND", B, fp="Capacitor_SMD:CP_Elec_10x10.5")
@@ -323,7 +323,7 @@ for _ in range(4):
     part("H", "Mechanical:MountingHole", "M3", "MountingHole:MountingHole_3.2mm_M3", {}, "mech", bom=False)
 
 # nets with no driving pin of their own (ERC power flags)
-# +12V and GND are driven by the IRM-60-12 output pins, so they need no flag
+# +12V and GND are driven by the IRM-30-12 output pins, so they need no flag
 POWER_FLAGS = ["+5V", "+3V3", "VBAT", "CH9_VM", "RTC_VDD", "VBUS", "AC_L_IN", "AC_L", "AC_N"]
 
 
@@ -343,7 +343,7 @@ LCSC = {
     "PTC 0.75A hold": "C369169", "PTC 0.5A hold": "C369168",
     "PCF8563T": "C7440", "32.768kHz": "C32346", "BAT54C": "C37704", "CR2032": "C2979167", "LED green": "C2297",
     "AC IN": "C474952", "REED": "C466970",
-    "IRM-60-12": "C6577383", "ESP32-S3-WROOM-1-N8": "C2913198", "AP63203WU": "C780769",
+    "IRM-30-12": "C193294", "ESP32-S3-WROOM-1-N8": "C2913198", "AP63203WU": "C780769",
     "USBLC6-2SC6": "C7519", "USB-C": "C165948", "LM75BD": "C34565", "14D471K": "C2839523",
     "RESET": "C318884", "BOOT": "C318884",
     "TFT ST7735": "C492407", "SSR CANISTER": "C474893", "SSR V SEL": "C2894926", "ULTRASSOM A02": "C2691448",

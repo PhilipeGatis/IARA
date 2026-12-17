@@ -22,6 +22,7 @@ import circuit  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "carrier.kicad_pcb")
 NETLIST = os.path.join(HERE, "..", "carrier.net")
+LOCALLIB = os.path.join(HERE, "..", "lib")
 FPDIR = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/"
 W, H = circuit.BOARD_W, circuit.BOARD_H
 W0 = 100.0   # the original carrier; the strip x > W0 holds the ESP32, USB-C and the mains supply
@@ -51,7 +52,7 @@ for n in find(find1(tree, "nets"), "net"):
 fps = {}
 for p in circuit.PARTS:
     lib, name = p["footprint"].split(":")
-    fp = pcbnew.FootprintLoad(FPDIR + lib + ".pretty", name)
+    fp = pcbnew.FootprintLoad((LOCALLIB if lib == "carrier" else FPDIR) + "/" * (lib == "carrier") + lib + ".pretty", name)
     if fp is None:
         raise SystemExit("footprint not found: " + p["footprint"])
     fp.SetReference(p["ref"])
@@ -112,7 +113,7 @@ for a, b in (((sx0, sy0), (sx1, sy0)), ((sx1, sy0), (sx1, sy1)), ((sx1, sy1), (s
     edge(a[0], a[1], b[0], b[1])
 
 holes = [p["ref"] for p in by_block("mech")]
-for ref, (x, y) in zip(holes, ((3.5, 3.5), (W0 - 3.5, 3.5), (3.5, H - 3.5), (W0 - 3.5, H - 3.5))):
+for ref, (x, y) in zip(holes, ((3.5, 3.5), (W - 3.5, 3.5), (3.5, H - 3.5), (W0 - 3.5, H - 3.5))):
     place(ref, x, y)
 
 # --------------------------------------------- bottom edge: power terminals
@@ -158,18 +159,18 @@ for i, r in enumerate(extras):
 
 # ---------------------------------------------------- strip x > 100 mm
 # Mains side (bottom right, inside circuit.PRIMARY): AC terminal on the bottom
-# edge, fuse and varistor above it, the IRM-60-12 above them with its AC pins
+# edge, fuse and varistor above it, the IRM-30-12 above them with its AC pins
 # at the right end and its DC pins at the left end (toward the board).
 # Mains lines are laid out so route.route_mains() can hand-route them with no crossing:
 # L runs up x = 191.5 (terminal pin 1, fuse, varistor pin 1, IRM AC/L), N runs up x = 184
 # (terminal pin 2, varistor pin 2) and turns east into IRM AC/N.
-irm = ref_of("power", "IRM-60-12")
-MAINS_L_X, MAINS_N_X = 191.5, 184.0
+irm = ref_of("power", "IRM-30-12")
+MAINS_L_X, MAINS_N_X = 173.5, 166.0
 IRM_PY = 62.0
-place(irm, MAINS_L_X, IRM_PY, 180)      # AC pins (191.5, 62) and (191.5, 55.25); DC pins at x = 115.5
-place(ac_in, MAINS_L_X, H - 5.1, 180)   # pin 1 at x = 191.5, pin 2 at x = 186.42
+place(irm, MAINS_L_X, IRM_PY, 180)      # AC pins (173.5, 62) and (173.5, 56.5); DC pins at x = 112
+place(ac_in, MAINS_L_X, H - 5.1, 180)   # pin 1 at x = 173.5, pin 2 at x = 168.42
 place(ref_of("power", "T3.15A 250V"), MAINS_L_X, 86.0, 90)    # pin 1 at y = 86, pin 2 at y = 80.9
-place(ref_of("power", "14D471K"), MAINS_L_X, 72.0, 180)       # pin 1 (L) at x = 191.5, pin 2 (N) at x = 184
+place(ref_of("power", "14D471K"), MAINS_L_X, 72.0, 180)       # pin 1 (L) at x = 173.5, pin 2 (N) at x = 166
 
 # ESP32-S3 module on the top edge, antenna pointing off the board (rotation 0), where the
 # DevKit used to sit and close to most of the signals it drives.
@@ -181,20 +182,20 @@ esp = mcu["ESP32-S3-WROOM-1-N8"][0]
 place(esp, ESP_X, 12.75, 0)
 place_center(mcu["1000uF 10V"][0], ESP_X - 17.0, 15.0, 0)
 place_center(mcu["22uF 25V"][0], ESP_X - 17.0, 22.0, 0)
-place_center(mcu["100nF"][0], ESP_X - 12.0, 5.8, 90)
+place_center(mcu["100nF"][0], ESP_X - 13.0, 28.5, 90)
 for i, r in enumerate(mcu["10k"] + mcu["1uF"]):
-    place_center(r, ESP_X + 12.5 + (i % 3) * 2.6, 16.0 + (i // 3) * 3.0, 90)
-place_center(mcu["RESET"][0], ESP_X + 16.0, 24.0, 90)
-place_center(mcu["BOOT"][0], ESP_X + 16.0, 30.0, 90)
+    place_center(r, ESP_X - 8.0 + i * 3.2, 29.0, 90)
+place_center(mcu["RESET"][0], 104.0, 12.0, 90)
+place_center(mcu["BOOT"][0], 104.0, 22.0, 90)
 
 # USB-C on the top edge right of the antenna keep-out, above the IRM body
 usb = {}
 for p in by_block("usb"):
     usb.setdefault(p["value"], []).append(p["ref"])
 place(usb["USB-C"][0], 125.0, 4.0, 180)    # pads inside, mouth overhangs the top edge
-place_center(usb["USBLC6-2SC6"][0], 125.0, 15.5, 90)
+place_center(usb["USBLC6-2SC6"][0], 125.0, 12.2, 90)
 for i, r in enumerate(usb["4.7k"]):
-    place_center(r, 120.5 + i * 2.8, 11.0, 90)
+    place_center(r, 116.5 + i * 2.8, 11.0, 90)
 
 # 3.3 V buck between the ESP32 and the IRM's DC pins, temperature sensor beside those pins
 pw3 = {p["ref"]: p for p in by_block("power")}
@@ -215,9 +216,9 @@ place_center(tmp["100nF"][0], 104.0, 53.0, 0)
 hdr_y = 4.2
 tft_j = ref_of("tft", "TFT ST7735")
 w = width(tft_j, 90)
-place_center(tft_j, 28.0 + w / 2, hdr_y, 90)
+place_center(tft_j, 25.0 + w / 2, hdr_y, 90)
 for i, r in enumerate(p["ref"] for p in by_block("tft") if p["prefix"] == "R"):
-    place_center(r, 33 + i * 3, 8.6, 0)
+    place_center(r, 30 + i * 3, 8.6, 0)
 # lid button and I2C expansion headers moved off the top edge (the antenna keep-out is there)
 btn_j = ref_of("btn", "BOTAO")
 place_center(btn_j, 47.0, 32.0, 90)

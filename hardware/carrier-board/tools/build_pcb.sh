@@ -1,6 +1,7 @@
 #!/bin/sh
 # Rebuild the board from the netlist: place, route, clean up.
-# Usage: tools/build_pcb.sh /path/to/freerouting.jar
+# Usage: JAVA=/opt/homebrew/opt/openjdk/bin/java tools/build_pcb.sh ~/tools/freerouting/freerouting-2.6.0.jar
+# (Freerouting 2.6.0 needs Java 25+; with 2.1.0 on Java 21 the router leaves dozens of nets open.)
 # Freerouting 2.1.0 sometimes writes a .ses that is missing wire segments or
 # vias while reporting every net routed (worse with its optimizer on, and
 # with --keep-tracks passes). So the optimizer stays off, each attempt routes
@@ -18,8 +19,7 @@ for MP in 100 150 80 120 60 200; do
     $KPY tools/route.py export 2>/dev/null | grep dsn
     rm -f carrier.ses
     # Freerouting 2.1.0 sometimes ignores its own job timeout: run it in the background and kill it after 6 min
-    java -Djava.awt.headless=true -jar "$FR" -de carrier.dsn -do carrier.ses --router.max_passes=$MP --router.job_timeout=00:05:00 \
-        --router.optimizer.enabled=false --gui.enabled=false > fr.log 2>&1 &
+    ${JAVA:-java} -Djava.awt.headless=true -jar "$FR" -de carrier.dsn -do carrier.ses --gui.enabled=false > fr.log 2>&1 &
     FRPID=$!
     for _ in $(seq 1 36); do kill -0 $FRPID 2>/dev/null || break; sleep 10; done
     kill $FRPID 2>/dev/null || true
