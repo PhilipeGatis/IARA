@@ -16,15 +16,17 @@ SOT23 = "Package_TO_SOT_SMD:SOT-23"
 TERM35 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-2-3.5-H_1x02_P3.50mm_Horizontal"
 TERM35_3 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal"
 TERM508 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+TERM508_3 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal"
+SSR_FP = "carrier:Relay_SolidState_Omron_G3MB-202P_THT"
 FUSE372 = "Fuse:Fuse_Littelfuse_372_D8.50mm"
 # board outline (mm): the original 100 x 100 carrier plus a 100 mm strip on the right
 # for the ESP32-S3 module, USB-C and the mains supply
 BOARD_W, BOARD_H = 184.0, 100.0
 # primary (mains) region: AC terminal, fuse, varistor and the module's AC pins live
 # here and nowhere else; the secondary side keeps a clear band around it
-PRIMARY = (152.0, 52.0, 184.0, 100.0)
+PRIMARY = (143.0, 52.0, 184.0, 100.0)
 HALO = 6.0
-SLOT = (148.5, 66.0, 149.5, 97.0)   # milled slot between the secondary strip and the primary region
+SLOT = (139.5, 66.0, 140.5, 97.0)   # milled slot between the secondary strip and the primary region
 SWITCH = "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
 HDR = "Connector_PinHeader_2.54mm:PinHeader_1x%02d_P2.54mm_Vertical"
 
@@ -58,8 +60,9 @@ B = "power"
 # --- Mains input. Everything on nets AC_L_IN, AC_L, AC_N is the primary side
 # of the Mean Well module: gen_pcb.py places it fixed, routes it by hand and
 # keeps it inside its own keepout, so the autorouter and the pours never touch it.
-part("J", "Connector:Screw_Terminal_01x02", "AC IN", TERM508,
-     {"1": "AC_L_IN", "2": "AC_N"}, B, note="Entrada 127/220 V: 1 = fase, 2 = neutro")
+part("J", "Connector:Screw_Terminal_01x03", "AC IN", TERM508_3,
+     {"1": "AC_L_IN", "2": "AC_N", "3": "PE"}, B, lcsc="VERIFICAR",
+     note="Entrada 127/220 V: 1 = fase, 2 = neutro, 3 = terra (o terra so passa para a tomada do canister)")
 part("F", "Device:Fuse", "T3.15A 250V", FUSE372,
      {"1": "AC_L_IN", "2": "AC_L"}, B, lcsc="C178794",
      note="Littelfuse 37213150411 (TR5, acao retardada, corpo plastico selado, 250 V); aguenta o inrush do modulo (60 A a 230 V) e 3,15 A cobre 127 V (1,8 A tipico). Conferir o passo de 5,08 mm no datasheet")
@@ -224,12 +227,17 @@ R("1k", "PUMP_DIV", "PUMP_SENSE", B)
 B = "ssr"
 R("100R", "CAN_CTL", "SSR_SIG", B)
 R("10k", "SSR_SIG", "GND", B, note="Mantem o nivel do boot igual ao GPIO2 de hoje")
-part("J", "Connector_Generic:Conn_01x03", "SSR V SEL", HDR % 3,
-     {"1": "+5V", "2": "SSR_V", "3": "+3V3"}, B,
-     note="Jumper: 1-2 = SSR de 5V, 2-3 = SSR de 3,3V")
-part("J", "Connector:Screw_Terminal_01x03", "SSR CANISTER", TERM35_3,
-     {"1": "SSR_V", "2": "SSR_SIG", "3": "GND"}, B,
-     note="Borne: 1 = V+ do SSR, 2 = sinal, 3 = GND")
+part("Q", "Transistor_FET:AO3400A", "AO3400A", SOT23, {"G": "SSR_SIG", "S": "GND", "D": "SSR_LED_N"}, B,
+     note="Liga o LED de entrada do SSR (5 V, ~9 mA): o G3MB exige 4 a 6 V, entao nao da para acionar direto do GPIO de 3,3 V")
+part("K", "Relay_SolidState:S102S01", "G3MB-202P DC5", SSR_FP,
+     {"1": "+5V", "2": "SSR_LED_N", "3": "AC_SW", "4": "AC_L"}, B, lcsc="VERIFICAR",
+     note="Omron G3MB-202P (5 V, zero-cross, snubber interno, 2 A, 75-264 VAC, carga minima 0,1 A). Segue a tensao da entrada. "
+          "Isolacao de 2,5 kV entre entrada e saida. Pinos Omron: 3 = +, 4 = -, 2 e 1 = carga")
+part("F", "Device:Fuse", "T2A 250V", FUSE372, {"1": "AC_SW", "2": "AC_OUT"}, B, lcsc="VERIFICAR",
+     note="Protege o SSR e o cabo do canister (o canister puxa ~0,3 a 1 A). Mesmo corpo do fusivel da entrada")
+part("J", "Connector:Screw_Terminal_01x03", "AC OUT", TERM508_3,
+     {"1": "PE", "2": "AC_N", "3": "AC_OUT"}, B, lcsc="VERIFICAR",
+     note="Saida para a tomada do canister: 1 = terra, 2 = neutro, 3 = fase chaveada")
 
 # ------------------------------------------------------- channel 9: H-bridge
 # Reversible output for an electrolysis sterilizer (Chihiros Doctor style:
@@ -326,7 +334,7 @@ for _ in range(4):
 
 # nets with no driving pin of their own (ERC power flags)
 # +12V and GND are driven by the IRM-30-12 output pins, so they need no flag
-POWER_FLAGS = ["+5V", "+3V3", "VBAT", "CH9_VM", "RTC_VDD", "VBUS", "AC_L_IN", "AC_L", "AC_N"]
+POWER_FLAGS = ["+5V", "+3V3", "VBAT", "CH9_VM", "RTC_VDD", "VBUS", "AC_L_IN", "AC_L", "AC_N", "AC_SW", "AC_OUT", "PE"]
 
 
 # JLCPCB/LCSC part numbers, checked on jlcpcb.com parts search 2026-11-11
@@ -344,11 +352,11 @@ LCSC = {
     "BAT54S": "C7420333", "SMBJ15A": "C19077569",
     "PTC 0.75A hold": "C369169", "PTC 0.5A hold": "C369168",
     "PCF8563T": "C7440", "32.768kHz": "C32346", "BAT54C": "C37704", "CR2032": "C2979167", "LED green": "C2297",
-    "AC IN": "C474952", "REED": "C466970",
+    "REED": "C466970",
     "IRM-30-12": "C193294", "ESP32-S3-WROOM-1-N8": "C2913198", "AP63203WU": "C780769",
     "USBLC6-2SC6": "C7519", "USB-C": "C165948", "LM75BD": "C34565", "14D471K": "C2839523",
     "RESET": "C318884", "BOOT": "C318884",
-    "TFT 2.8 ILI9341": "C492407", "SSR CANISTER": "C474893", "SSR V SEL": "C2894926", "ULTRASSOM A02": "C2691448",
+    "TFT 2.8 ILI9341": "C492407", "ULTRASSOM A02": "C2691448",
     "I2C EXP": "C2691448", "BOTAO": "C492401", "BOIA": "C492401",
 }
 

@@ -30,7 +30,7 @@ CLASSES = [
     ("Default", 0.25, 0.2, 0.6, 0.3, []),
     # the mains side is routed wide with generous spacing; the 6 mm to everything
     # else comes from carrier.kicad_dru and the keep-out band in add_keepouts()
-    ("Mains", 1.0, 2.0, 1.0, 0.5, ["AC_L_IN", "AC_L", "AC_N"]),
+    ("Mains", 1.0, 2.0, 1.0, 0.5, ["AC_L_IN", "AC_L", "AC_N", "AC_SW", "AC_OUT", "PE"]),
     # IRM-30-12 output to the pump switch: up to 5 A over ~120 mm
     ("Trunk12V", 2.0, 0.25, 1.0, 0.5, ["+12V"]),
     ("Bus12V", 1.0, 0.25, 0.9, 0.5, ["+12V_SW", "+12V_PUMP"]),
@@ -188,10 +188,10 @@ def text(board, s, x, y, size=1.0, layer=None):
 
 def add_labels(board):
     """Silkscreen names next to every connector, from the footprint values."""
-    items = [(fp.GetValue(), fp.GetBoundingBox(False)) for fp in board.GetFootprints()]
+    items = [(fp.GetValue(), fp.GetBoundingBox(False), fp) for fp in board.GetFootprints()]
     for t in [d for d in board.GetDrawings() if d.GetClass() == "PCB_TEXT"]:
         board.Remove(t)
-    for v, bb in items:
+    for v, bb, fp in items:
         cx, top, bot = pcbnew.ToMM(bb.GetCenter().x), pcbnew.ToMM(bb.GetTop()), pcbnew.ToMM(bb.GetBottom())
         if v.startswith("CH9 "):                     # top-edge terminal: label below it
             text(board, "CH9", 11.5, 3.2, 1.0)
@@ -202,19 +202,18 @@ def add_labels(board):
             text(board, name, cx, top - 1.6, 0.8)
         elif v == "REED":
             text(board, v, cx, top - 1.6, 1.0)
-        elif v == "AC IN":
-            text(board, "ENTRADA AC 127-220 V", 156.0, 97.5, 1.0)
-            text(board, "FASE   NEUTRO", 156.0, 99.0, 0.8)
+        elif v in ("AC IN", "AC OUT"):
+            # pole letters just above the terminal pads (T = terra, N = neutro, F = fase)
+            letters = ("F", "N", "T") if v == "AC IN" else ("T", "N", "F")
+            for pad in fp.Pads():
+                text(board, letters[int(pad.GetNumber()) - 1], pcbnew.ToMM(pad.GetPosition().x), 89.6, 0.9)
+            text(board, "ENTRADA AC" if v == "AC IN" else "SAIDA CANISTER", cx if v == "AC IN" else 156.5, 88.2, 0.8)
         elif v == "USB-C":
             text(board, "USB-C", cx, top - 1.6, 0.9)
         elif v in ("TFT 2.8 ILI9341", "BOTAO", "I2C EXP"):
             text(board, v.split(" ")[0], cx, top - 0.9, 0.8)
         elif v in ("ULTRASSOM A02", "BOIA"):
             text(board, v.split(" ")[0], cx, bot + 1.0, 0.8)
-        elif v == "SSR CANISTER":
-            text(board, "SSR CANISTER  V+ SIG GND", cx, bot + 1.0, 0.8)
-        elif v == "SSR V SEL":
-            text(board, "5V | SSR | 3V3", cx, top - 1.0, 0.8)
         elif v == "CR2032":
             cy = pcbnew.ToMM(bb.GetCenter().y)
             text(board, "CR2032 (+ para cima)", cx, cy + 5.0, 0.8)
@@ -226,7 +225,7 @@ def add_labels(board):
 def route_mains(board):
     """Hand-route the mains nets (Freerouting never closes them): wide tracks on
     F.Cu, laid out by gen_pcb.py so L and N never cross."""
-    ac = ("AC_L_IN", "AC_L", "AC_N")
+    ac = ("AC_L_IN", "AC_L", "AC_N", "AC_SW", "AC_OUT", "PE")
     for t in list(board.GetTracks()):
         if t.GetNetname().lstrip("/") in ac:
             board.Remove(t)
@@ -234,26 +233,37 @@ def route_mains(board):
     for fp in board.GetFootprints():
         for pad in fp.Pads():
             pads[(fp.GetValue(), pad.GetNumber())] = (pcbnew.ToMM(pad.GetPosition().x), pcbnew.ToMM(pad.GetPosition().y))
-    def seg(net, a, b, width=1.2):
+    def seg(net, a, b, width=1.2, layer=pcbnew.F_Cu):
         ni = board.FindNet("/" + net) or board.FindNet(net)
         t = pcbnew.PCB_TRACK(board)
         t.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(a[0]), pcbnew.FromMM(a[1])))
         t.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(b[0]), pcbnew.FromMM(b[1])))
         t.SetWidth(pcbnew.FromMM(width))
-        t.SetLayer(pcbnew.F_Cu)
+        t.SetLayer(layer)
         t.SetNet(ni)
         board.Add(t)
     def path(net, *pts):
         for a, b in zip(pts, pts[1:]):
             seg(net, a, b)
-    j1, j2 = pads[("AC IN", "1")], pads[("AC IN", "2")]
+    j1, j2, j3 = pads[("AC IN", "1")], pads[("AC IN", "2")], pads[("AC IN", "3")]
     f1, f2 = pads[("T3.15A 250V", "1")], pads[("T3.15A 250V", "2")]
     v1, v2 = pads[("14D471K", "1")], pads[("14D471K", "2")]
     p1, p2 = pads[("IRM-30-12", "1")], pads[("IRM-30-12", "2")]
+    k3, k4 = pads[("G3MB-202P DC5", "3")], pads[("G3MB-202P DC5", "4")]
+    g1, g2 = pads[("T2A 250V", "1")], pads[("T2A 250V", "2")]
+    o1, o2, o3 = pads[("AC OUT", "1")], pads[("AC OUT", "2")], pads[("AC OUT", "3")]
     path("AC_L_IN", j1, f1)
     path("AC_L", f2, v1, p1)
     nx = v2[0]
-    path("AC_N", j2, (j2[0], j2[1] - 5.0), (nx, j2[1] - 5.0), v2, (nx, p2[1]), p2)
+    ny = j2[1] - 5.0
+    path("AC_N", j2, (j2[0], ny), (nx, ny), v2, (nx, p2[1]), p2)
+    path("AC_N", (nx, ny), (o2[0], ny), o2)              # neutral tap to the AC OUT terminal
+    bx = f2[0] - 13.5                                     # B.Cu: fused L to the SSR, under the neutral column
+    for a, b in ((f2, (bx, f2[1])), ((bx, f2[1]), (bx, k4[1])), ((bx, k4[1]), k4)):
+        seg("AC_L", a, b, layer=pcbnew.B_Cu)
+    path("AC_SW", k3, g1)
+    path("AC_OUT", g2, o3)
+    path("PE", j3, o1)
 
 
 def do_import():

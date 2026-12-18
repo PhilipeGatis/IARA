@@ -82,11 +82,11 @@ check(len(refs("+5V_DK")) == 0, "nao sobrou rede +5V_DK da DevKit")
 
 # 3b. Mains. L, N and the fused line reach only the AC parts; the module's
 # output reaches nothing on the primary side.
-AC_PARTS = {"AC IN", "T3.15A 250V", "14D471K", "IRM-30-12"}
-for net in ("AC_L_IN", "AC_L", "AC_N"):
+AC_PARTS = {"AC IN", "AC OUT", "T3.15A 250V", "T2A 250V", "14D471K", "IRM-30-12", "G3MB-202P DC5"}
+for net in ("AC_L_IN", "AC_L", "AC_N", "AC_SW", "AC_OUT", "PE"):
     check({values[r] for r in refs(net)} <= AC_PARTS, "%s so toca pecas do lado da rede" % net)
-check({values[r] for r in refs("AC_L")} == {"T3.15A 250V", "14D471K", "IRM-30-12"},
-      "AC_L (depois do fusivel) liga fusivel, varistor e modulo")
+check({values[r] for r in refs("AC_L")} == {"T3.15A 250V", "14D471K", "IRM-30-12", "G3MB-202P DC5"},
+      "AC_L (depois do fusivel) liga fusivel, varistor, modulo e SSR")
 iso = {r for r in values if values[r] == "IRM-30-12"}   # the isolation barrier itself
 check(not ((refs("AC_L") | refs("AC_N")) & (refs("+12V") | refs("GND")) - iso),
       "so o modulo isolado liga a rede ao lado de 12 V / GND")

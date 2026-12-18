@@ -10,9 +10,9 @@ Dados da placa
 - Rasgo fresado (slot) de 1 x 31 mm no contorno, entre a área de alta tensão e o resto da placa (está na camada Edge.Cuts)
 - Montagem: face superior apenas
   - SMD: resistores/capacitores 0603/0805/1206/2512, SOT-23, TSOT-23-6, SOIC-8, HSOP-8 com pad térmico, módulo ESP32-S3-WROOM-1, USB-C, cristal 3215, diodos SMA/SMB, eletrolíticos SMD
-  - PTH: módulo de fonte AC-DC Mean Well IRM-30-12, varistor de disco, fusível radial selado, bornes de parafuso 3,5 e 5,08 mm, barras de pinos 2,54 mm, suporte de bateria CR2032
-- Total: 170 componentes, 53 itens diferentes na lista de materiais
-- Componentes: preferência para vocês comprarem todos (turnkey). A lista traz o código LCSC de cada item como referência; equivalentes são aceitos se tiverem as mesmas especificações. O módulo IRM-30-12 (C193294) e o fusível (C178794) não podem ser trocados por equivalentes sem me consultar.
+  - PTH: módulo de fonte AC-DC Mean Well IRM-30-12, relé de estado sólido Omron G3MB-202P (SIP-4, 5 V, 2 A), varistor de disco, dois fusíveis radiais selados, bornes de parafuso 3,5 e 5,08 mm, barras de pinos 2,54 mm, suporte de bateria CR2032
+- Total: 172 componentes, 53 itens diferentes na lista de materiais
+- Componentes: preferência para vocês comprarem todos (turnkey). A lista traz o código LCSC de cada item como referência; equivalentes são aceitos se tiverem as mesmas especificações. O módulo IRM-30-12 (C193294) e o fusível (C178794) não podem ser trocados por equivalentes sem me consultar. Quatro itens estão marcados VERIFICAR no BOM (bornes de 3 polos, SSR G3MB-202P e o segundo fusível): preciso que vocês confirmem a disponibilidade e me passem o código ou o equivalente.
 
 Arquivos em anexo
 - carrier-gerbers.zip – Gerbers e furação (gerados no KiCad 10, 4 camadas)

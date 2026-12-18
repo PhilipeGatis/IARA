@@ -9,7 +9,8 @@ Branch de trabalho: `pcb/integrated-ac-esp32` (o estado anterior, com a DevKit e
 | Item | Valor |
 |---|---|
 | Dimensões | 184 × 100 mm, 4 camadas (F.Cu, GND, +3V3, B.Cu), FR-4 1,6 mm |
-| Entrada | 127/220 V AC (85–305 Vac), borne de parafuso 5,08 mm |
+| Entrada | 127/220 V AC (85–305 Vac), borne de parafuso 5,08 mm de 3 polos (fase, neutro, terra) |
+| Saída do canister | SSR Omron G3MB-202P na placa (5 V, 2 A, zero-cross, segue a tensão da entrada), fusível T2A e borne de 3 polos (terra, neutro, fase chaveada) para a tomada brasileira da caixa |
 | Fonte | Mean Well **IRM-30-12** (30 W, 12 V 2,5 A, classe II, 4,2 kVac), LCSC C193294 |
 | Carga de pico | ~1,6 A: uma bomba (0,4 A) + uma solenoide (suposto até 1 A) + lógica (~0,2 A), sempre um canal por vez |
 | 5 V | AP63205 (buck) a partir dos 12 V |
@@ -56,3 +57,9 @@ Os scripts que usam `pcbnew` rodam com o Python do KiCad (`/Applications/KiCad/K
 `case/case.scad` (OpenSCAD) gera a base, a tampa e a pecinha do logo (`iara-case-base.stl`, `iara-case-lid.stl`, `iara-case-inlay.stl`).
 A tampa tem janela para um display TFT de 2,8" (modulo ILI9341 de 50 x 86 mm, ligado pelo conector de 8 pinos da placa com um cabo dupont: VCC GND CS RESET DC SDI SCK LED), furo para botao de painel de 12 mm, ventilacao sobre a fonte e o logo da IARA (`docs/logo.svg`) gravado; a pecinha do logo imprime-se em outra cor e encaixa no rebaixo.
 Fixacao: 4 parafusos M3 x 40 pelos furos da placa. Imprimir em PETG ou ASA. Medidas do display e do botao sao parametros no topo do arquivo: confirmar com paquimetro antes de imprimir a tampa.
+
+### Saída AC do canister
+
+O SSR do canister fica na placa (antes era um módulo externo). Fase fusível -> SSR G3MB-202P -> fusível T2A -> borne `AC OUT`; o neutro vem direto da entrada e o terra só passa da entrada para a saída. O LED de entrada do SSR (5 V) é acionado por um AO3400A, porque o G3MB exige 4 a 6 V e o GPIO é de 3,3 V.
+
+Limites do G3MB-202P (datasheet da Omron, G3MB, 2003): 2 A de 25 °C até 80 °C com derating (cai para 1 A perto de 60 °C), carga mínima 0,1 A, isolação de 2,5 kV entre entrada e saída, que é isolação básica e não reforçada. A peça está marcada como fora de novos projetos em um catálogo antigo, então confirmar a disponibilidade com o fabricante da placa antes de pedir. Confirmar os códigos LCSC marcados `VERIFICAR` no BOM.

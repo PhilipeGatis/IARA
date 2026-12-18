@@ -100,7 +100,8 @@ module base() {
             // apoios sem parafuso
             for (s = supports) at_pcb(s[0], s[1], floor_t - 0.01) cylinder(d = 6, h = standoff + 0.01);
             // argola do colar de plastico (alivio de tracao do cabo AC), por fora da parede frontal
-            translate([off + 171 - 7, -4, 0]) {
+            // (uma para a entrada AC e outra para a saida do canister)
+            for (cx = [168, 150]) translate([off + cx - 7, -4, 0]) {
                 difference() {
                     cube([14, 4.01, 10]);
                     translate([3, -1, 3.2]) cube([8, 6, 3]);
@@ -109,10 +110,10 @@ module base() {
         }
         // bornes dos canais (frente)
         cut_front(14.5, 94.5, 11.5);
-        // entrada AC (frente)
-        cut_front(163.5, 178.5, 12);
-        // bornes CH9 + SSR + display (tras)
-        cut_back(14, 61.5, 11.5);
+        // entrada AC + saida do canister (frente): dois bornes de 3 polos lado a lado
+        cut_front(141.5, 178.5, 12);
+        // borne CH9 + cabo do display (tras)
+        cut_back(8, 50, 11.5);
         // USB-C (tras): corpo 10,6 de largura, plugue maior
         translate([off + 125 - 7, out_h - wall - margin - 1, top_z - 1.2]) cube([14, wall + margin + 2, 7.5]);
         // passagem de cabos dos sensores (esquerda)
@@ -194,10 +195,12 @@ module pcb_dummy() {
     color("dimgray") at_pcb(107.7, 66.8, top_z + 3.5) cube([70.1, 39.6, 24]);          // IRM-30-12
     color("limegreen") {
         at_pcb(16, 99.3, top_z) cube([76.5, 9, 10]);                                     // bornes de canal
-        at_pcb(165.3, 100.6, top_z) cube([11.3, 11.1, 10]);                              // borne AC
+        at_pcb(160.3, 100.6, top_z) cube([16.5, 11.1, 10]);                              // borne AC de entrada (3 polos)
+        at_pcb(142.2, 100.6, top_z) cube([16.5, 11.1, 10]);                              // borne de saida do canister (3 polos)
         at_pcb(16, 9.3, top_z) cube([8, 9, 8.5]);  at_pcb(48.2, 9.3, top_z) cube([11.6, 9, 8.5]);
     }
     color("silver") at_pcb(119.7, 9.3, top_z) cube([10.6, 9.5, 3.3]);                    // USB-C
+    color("tomato") at_pcb(131.0, 78.3, top_z) cube([25, 5.5, 20.5]);                    // SSR do canister (Omron G3MB)
     color("steelblue") at_pcb(161.7, 73.7, top_z) cube([16, 5.6, 17]);                  // varistor
     color("gold") at_pcb(60, 26.2, top_z) cube([48, 41, 3]);                             // ESP32
     color("gainsboro") { at_pcb(2.2, 78.5, top_z) cylinder(d = 0.1, h = 0.1); at_pcb(2.2, 78.5, top_z) cube([13.6, 11, 10.5]); at_pcb(60.8, 19.5, top_z) cube([12.4, 9, 10.5]); }

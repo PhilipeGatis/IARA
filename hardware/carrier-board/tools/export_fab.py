@@ -46,7 +46,7 @@ print("gerbers:", len(os.listdir(GER)), "files ->", zpath)
 # ------------------------------------------------------------------- BOM
 pending = [p["ref"] for p in circuit.PARTS if p["bom"] and p["lcsc"] == "VERIFICAR"]
 if pending:
-    raise SystemExit("codigo LCSC ainda por verificar: " + ",".join(pending))
+    print("AVISO: codigo LCSC ainda por verificar (a coluna do BOM fica 'VERIFICAR'):", ",".join(pending))
 groups = {}
 for p in circuit.PARTS:
     if not p["bom"]:

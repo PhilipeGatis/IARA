@@ -125,6 +125,7 @@ for n in range(1, 9):
     if n == 7:
         order.append(ref_of("ch7", "REED"))
 widths = [width(r, 180) for r in order]
+widths[0] -= 5.08    # the AC IN slot keeps the width it had as a 2-pole terminal; the third pole hangs over the free mains side
 gap = (W0 - 15 - sum(widths)) / (len(order) - 1)
 x = 7.5
 centers = {}
@@ -171,6 +172,18 @@ place(irm, MAINS_L_X, IRM_PY, 180)      # AC pins (173.5, 62) and (173.5, 56.5);
 place(ac_in, MAINS_L_X, H - 5.1, 180)   # pin 1 at x = 173.5, pin 2 at x = 168.42
 place(ref_of("power", "T3.15A 250V"), MAINS_L_X, 86.0, 90)    # pin 1 at y = 86, pin 2 at y = 80.9
 place(ref_of("power", "14D471K"), MAINS_L_X, 72.0, 180)       # pin 1 (L) at x = 173.5, pin 2 (N) at x = 166
+
+# Canister output: SSR on y = 75.5 (its fused-L pad 4 at x = 153.28 is reached from the fuse by a B.Cu run),
+# input pads on the secondary side of the milled slot, load pads on the mains side. Its output goes down through
+# the 2 A fuse to the AC OUT terminal beside the AC IN terminal. PE only passes through, IN pole 3 -> OUT pole 1.
+ssr = ref_of("ssr", "G3MB-202P DC5")
+place(ssr, 135.5, 75.5, 180)                       # pad 1 (+5 V) 135.5, pad 2 (-) 132.96, pad 3 145.66, pad 4 153.28
+place(ref_of("ssr", "T2A 250V"), 145.66, 82.6, 270)  # pin 1 (AC_SW) y = 82.6, pin 2 (AC_OUT) y = 87.68
+place(ref_of("ssr", "AC OUT"), 155.0, H - 5.1, 180)  # pole 1 (PE) at x = 155, 2 (N) 149.92, 3 (fase) 144.84
+sg = {p["value"]: p["ref"] for p in by_block("ssr") if p["prefix"] in ("Q",)}
+place_center(sg["AO3400A"], 127.0, 80.0, 0)
+place_center([p["ref"] for p in by_block("ssr") if p["value"] == "100R"][0], 123.0, 76.0, 90)
+place_center([p["ref"] for p in by_block("ssr") if p["value"] == "10k"][0], 126.0, 76.0, 90)
 
 # ESP32-S3 module on the top edge, antenna pointing off the board (rotation 0), where the
 # DevKit used to sit and close to most of the signals it drives.
@@ -227,19 +240,16 @@ for i, r in enumerate(p["ref"] for p in by_block("btn") if p["prefix"] != "J"):
     place_center(r, bx - 1 + i * 2.2, 36.5, 90)
 place_center(ref_of("rtc", "I2C EXP"), 62.0, 32.0, 90)
 
-# SSR control terminal on the top edge, wire entry facing out
-place_center(ref_of("ssr", "SSR CANISTER"), 54.0, 4.8, 0)
-
 # --------------------------------- middle band: sensors, SSR, RTC + battery
 mid_y = 46.0
-row = [ref_of("us", "ULTRASSOM A02"), ref_of("float", "BOIA"), ref_of("ssr", "SSR V SEL")]
+row = [ref_of("us", "ULTRASSOM A02"), ref_of("float", "BOIA")]
 x = 47.0
 for r in row:
     w = width(r, 90)
     place_center(r, x + w / 2, mid_y, 90)
     x += w + 3.0
 small = []
-for blk in ("us", "float", "ssr"):
+for blk in ("us", "float"):
     small += [p["ref"] for p in by_block(blk) if p["prefix"] != "J" and not p["value"].startswith("100uF")]
 for i, r in enumerate(small):
     place_center(r, 46.0 + (i % 9) * 3.1, 51.5 + (i // 9) * 4.6, 90 if fps[r].GetPadCount() == 2 else 0)

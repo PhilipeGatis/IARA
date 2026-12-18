@@ -113,7 +113,7 @@ BLOCKS = {
     "power": (20, 40, 400, "ENTRADA 127/220 V, FONTE 12 V, 5 V E 3,3 V"),
     "mcu": (440, 40, 170, "ESP32-S3-WROOM-1 INTEGRADO"),
     "rtc": (630, 40, 190, "RTC PCF8563 + I2C"),
-    "ssr": (20, 470, 150, "SSR DO CANISTER"),
+    "ssr": (20, 470, 150, "SSR DO CANISTER E SAIDA AC"),
     "tft": (180, 470, 150, "VISOR TFT (TAMPA)"),
     "btn": (340, 470, 110, "BOTAO (TAMPA)"),
     "us": (460, 470, 200, "ULTRASSOM A02YYUW (GX12)"),
